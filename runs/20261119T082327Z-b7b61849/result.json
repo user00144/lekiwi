@@ -1,0 +1,1786 @@
+{
+  "status": "completion_claim",
+  "detail": "Fresh front and wrist images confirm that the cube is resting at the bottom of the upright cup.",
+  "robot_id": "kiwi-01",
+  "task": "Inspect Front and Wrist Camera, and Place the cube into the cup",
+  "steps": 60,
+  "action_attempts": 37,
+  "observations": 47,
+  "elapsed_s": 677.295,
+  "completion_claim": {
+    "reason": "Fresh front and wrist images confirm that the cube is resting at the bottom of the upright cup.",
+    "evidence": "The front image shows the cube through the clear cup wall at its base. The wrist image shows the cube through the opening, inside the rim, with both jaws open and empty. The host measured the gripper at 54.1% open.",
+    "observation_id": "1c41a7e8-e093-40e0-96fb-d0f4e01f496b",
+    "action_loop_done": "The front camera shows the cube resting at the bottom of the upright cup. The wrist camera confirms the cube is inside the rim and the open jaws are empty.",
+    "physical_success_verified": false
+  },
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": null,
+  "automatic_resume": false,
+  "run_dir": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+  "loop": "plan-act",
+  "attempts": [
+    {
+      "attempt": 1,
+      "plan": [
+        {
+          "step": "Home the arm and inspect both camera views.",
+          "skill": "home",
+          "success_check": "The front view identifies the cube and cup, and the wrist view shows whether the jaws are empty."
+        },
+        {
+          "step": "Approach the cube with short, visually checked base moves. Locate it with a tight box from the fresh front image after each final adjustment, aiming for room to seat the pads without reaching full extension.",
+          "skill": "locate",
+          "success_check": "The fresh cube location is calibrated and reachable with room to advance the jaws around the cube."
+        },
+        {
+          "step": "Open the jaws, hover above the freshly located cube, and descend in grasp orientation. Use the wrist view to adjust fore-aft seating before closing.",
+          "skill": "move_to",
+          "success_check": "Both pads flank the cube with visible overlap beyond the pad tips."
+        },
+        {
+          "step": "Close the jaws and inspect the settled grasp.",
+          "skill": "gripper",
+          "success_check": "The wrist view shows cube contact on both pads and the settled opening is above the grip monitor threshold."
+        },
+        {
+          "step": "Make a short monitored lift over the carpet before tucking the arm. If the monitor stops, find the cube in the fresh images before adjusting stance and regrasping.",
+          "skill": "move_to",
+          "success_check": "The wrist image shows the cube still seated after the test lift and after tucking."
+        },
+        {
+          "step": "With the cube tucked, turn toward the cup and approach in short base moves using front-camera clearance checks.",
+          "skill": "drive",
+          "success_check": "The cup remains upright, its base is visible ahead, and the cube remains seated in the jaws."
+        },
+        {
+          "step": "Locate the cup base in the fresh front image. If it is too far, make a short clear approach and locate again before moving the arm.",
+          "skill": "locate",
+          "success_check": "A current cup-base measurement supports a reachable approach, and the rim is visible in front."
+        },
+        {
+          "step": "Approach above the rim in free orientation. From an offset wrist view, resolve both inner rim arcs and center the cube's vertical footprint. Raise about 1 cm from the aligned pose and recheck before opening.",
+          "skill": "move_to",
+          "success_check": "The wrist view supports full drop-path clearance inside the rim, and the front view shows both jaw tips high enough to clear the lip through their opening sweep."
+        },
+        {
+          "step": "Reserve at least four decisions for release and verification. Open the jaws with the arm stationary once both clearance checks pass.",
+          "skill": "gripper",
+          "success_check": "The jaws open, the cube leaves them, and the cup stays upright through release."
+        },
+        {
+          "step": "Inspect fresh front and wrist views. If needed, lift clear of the rim to reveal the interior. If the cup tips, establish its orientation and the cube's position before attempting recovery.",
+          "skill": "observe",
+          "success_check": "A fresh view shows the cube resting inside the upright cup below the rim."
+        }
+      ],
+      "actions": [
+        {
+          "tool": "home",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [],
+          "result": {
+            "xyz_m": [
+              0.1511,
+              0.0068,
+              0.0044
+            ],
+            "arm_xyz_m": [
+              0.15109610151647823,
+              0.006805306230297035,
+              0.004444855515424548
+            ]
+          },
+          "why": "The front view shows the likely cube to the left of the upright cup. The wrist view shows no clear cube between the jaws. Raise and tuck the arm for a fresh front-camera locate.",
+          "expected": "The arm reaches home and the front camera has a clear view of the cube."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              181.0,
+              295.0,
+              193.0,
+              307.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [],
+          "result": {
+            "xyz_m": [
+              0.8896,
+              0.291,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.8896,
+              0.291,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15109610151647823,
+              0.006805306230297035,
+              0.004444855515424548
+            ],
+            "in_calibrated_region": false
+          },
+          "why": "The arm is home, the wrist view shows empty jaws, and the front view shows the small cube on the carpet left of the cup. Locate it to guide the base approach.",
+          "expected": "A floor position and reachability estimate show whether the base needs to move closer."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.2,
+              "y": 0.065,
+              "theta": 0.0,
+              "duration_ms": 850
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15143973351126827,
+              0.0068237792381259585,
+              0.004697470236078333
+            ]
+          },
+          "why": "The cube is beyond arm reach and left of center. The front view shows clear carpet along the initial approach, so move forward and slightly left with the arm tucked.",
+          "expected": "The cube appears larger and closer to the center of the front view, and both objects remain undisturbed."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              194.0,
+              300.0,
+              210.0,
+              315.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.708,
+              0.197,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.708,
+              0.197,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15143973351126827,
+              0.0068237792381259585,
+              0.004697470236078333
+            ],
+            "in_calibrated_region": false,
+            "drive_measurement": {
+              "accepted": false,
+              "reason": "object farther than 0.5 m; locate too sensitive"
+            }
+          },
+          "why": "The cube appears larger and closer to center, and the cup remains upright. Refresh the cube's floor position from the new base pose.",
+          "expected": "A fresh range and lateral estimate guides the next approach or confirms grasp reach."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.22,
+              "y": 0.1,
+              "theta": 0.0,
+              "duration_ms": 900
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ]
+          },
+          "why": "The cube is still beyond reach and left of center. The front view shows clear carpet along a short diagonal approach toward it, with the cup off to the right.",
+          "expected": "The cube grows larger and shifts toward center, and the cup remains upright and undisturbed."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              262.0,
+              303.0,
+              283.0,
+              324.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.6588,
+              0.0824,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.6588,
+              0.0824,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ],
+            "in_calibrated_region": false,
+            "drive_measurement": {
+              "accepted": false,
+              "reason": "object farther than 0.5 m; locate too sensitive"
+            }
+          },
+          "why": "The cube is larger and nearer the center after the drive. Locate it from the current front image to choose the next approach.",
+          "expected": "The refreshed position shows whether the cube is within grasp reach."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.2,
+              "y": 0.04,
+              "theta": 0.0,
+              "duration_ms": 800
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ]
+          },
+          "why": "The cube is closer to center but still beyond arm reach. The carpet ahead is clear, with the cup well to the right. Continue forward with less leftward motion.",
+          "expected": "The cube grows larger and stays near center. The cup remains upright and undisturbed."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              310.0,
+              313.0,
+              341.0,
+              343.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.4985,
+              0.01,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.4985,
+              0.01,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ],
+            "in_calibrated_region": false,
+            "drive_measurement": {
+              "accepted": false,
+              "reason": "object farther than 0.5 m; locate too sensitive"
+            }
+          },
+          "why": "The cube is larger and centered in the front view. Refresh its position to check whether the arm can reach it for the staged grasp.",
+          "expected": "The host returns a fresh floor position and reachability check."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.17,
+              "y": 0.0,
+              "theta": 0.0,
+              "duration_ms": 750
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ]
+          },
+          "why": "The cube is nearly centered and still beyond reach. The front view shows clear carpet before it, so advance straight and stop short to refresh the grasp position.",
+          "expected": "The cube stays visible and grows larger, with clearance remaining from the cabinet."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              319.0,
+              338.0,
+              370.0,
+              392.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.343,
+              -0.0015,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.343,
+              -0.0015,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ],
+            "in_calibrated_region": false,
+            "drive_measurement": {
+              "accepted": false,
+              "reason": "locate sensitivity above 0.02 m per 3 px"
+            }
+          },
+          "why": "The cube is larger and fully visible near the center of the front image. Refresh its position before deciding whether another base adjustment is needed.",
+          "expected": "The host returns a current grasp point and reachability check."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.12,
+              "y": 0.0,
+              "theta": 0.0,
+              "duration_ms": 530
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ]
+          },
+          "why": "The cube is centered and just beyond grasp reach. The front view shows clear carpet before it. Use a shorter straight advance to keep the cube in view and leave room for the staged grasp.",
+          "expected": "The cube remains fully visible and a fresh locate puts it within grasp reach."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              315.0,
+              362.0,
+              395.0,
+              451.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "xyz_m": [
+              0.2843,
+              -0.0031,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.2843,
+              -0.0031,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": true,
+            "arm_xyz_m": [
+              0.15142912034974446,
+              0.006996719116105594,
+              0.00469747069498988
+            ],
+            "in_calibrated_region": true,
+            "drive_measurement": {
+              "accepted": true,
+              "at": "2026-11-19T08:26:13.753385+00:00",
+              "run": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+              "label": "cube",
+              "commanded_m": [
+                0.0636,
+                0.0
+              ],
+              "measured_shift_m": [
+                -0.0587,
+                -0.0016
+              ],
+              "gain": 0.923,
+              "axis": "forward"
+            }
+          },
+          "why": "The cube is fully visible after the short advance. Refresh its location before extending the arm.",
+          "expected": "The host reports the cube's current grasp point and reachability."
+        },
+        {
+          "tool": "gripper",
+          "args": {
+            "gripper_percent": 54.6
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15143973351126827,
+              0.0068237792381259585,
+              0.004697470236078333
+            ]
+          },
+          "why": "The fresh locate puts the cube within calibrated grasp reach. Open the jaws while the arm is tucked to prepare for the staged approach.",
+          "expected": "The wrist view shows the jaws open, and the front view shows the cube still on the carpet."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              302.0,
+              369.0,
+              389.0,
+              464.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "xyz_m": [
+              0.2733,
+              0.0007,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.2733,
+              0.0007,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": true,
+            "arm_xyz_m": [
+              0.15143973351126827,
+              0.0068237792381259585,
+              0.004697470236078333
+            ],
+            "in_calibrated_region": true
+          },
+          "why": "The wrist view confirms the jaws opened. The cube appears lower and slightly left of its previous position in the front image, so refresh the grasp point before extending.",
+          "expected": "The current front image yields a calibrated, reachable target for the hover."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.2733,
+              0.0007,
+              -0.0501
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.26784202127154366,
+              0.0007702526696558176,
+              -0.05415090798596148
+            ]
+          },
+          "why": "The refreshed target is calibrated and reachable. Bring the open jaws to a hover above the cube so the wrist camera can guide the descent.",
+          "expected": "The arm reaches the hover with the jaws open and the cube stays on the carpet."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.282,
+              0.0007,
+              -0.072
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.28118934476364243,
+              2.5906470540326123e-05,
+              -0.07282280299458008
+            ]
+          },
+          "why": "The wrist view shows the cube ahead of the open pads. Descend and advance slightly to bring both pads alongside it before closing.",
+          "expected": "The wrist view shows the pads flanking the cube with overlap beyond their tips."
+        },
+        {
+          "tool": "gripper",
+          "args": {
+            "gripper_percent": 26.0
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2815076328235507,
+              0.0011430835815454178,
+              -0.07267260762959313
+            ]
+          },
+          "why": "The front view shows both pads at cube height, and the wrist view shows the cube between them with fore-aft overlap. Close the jaws and inspect the settled grasp before lifting.",
+          "expected": "Both pads contact the cube, and the settled opening stays above the grip monitor threshold."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.2815,
+              0.0011,
+              -0.046
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.27141194934789536,
+              0.0011274943464571418,
+              -0.05868654933280253
+            ]
+          },
+          "why": "Both cameras show the cube seated against both pads, and the opening is above the grip monitor threshold. Make a short monitored lift over the carpet to confirm the grasp.",
+          "expected": "The cube rises clear of the carpet and remains between the pads without a monitor stop.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.263,
+              0.0011,
+              -0.039
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001",
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2531551932384243,
+              0.0007701735074978807,
+              -0.04967583039113775
+            ]
+          },
+          "why": "The shoulder fell short on the test lift, but both views show the cube still seated and the host reports a stable hold. Continue from the measured pose with a short upward and inward move to clear the",
+          "expected": "The cube clears the carpet and stays seated through the monitored move.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "home",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.1521,
+              0.006,
+              0.0063
+            ],
+            "arm_xyz_m": [
+              0.15214062573576445,
+              0.005988865628191755,
+              0.006319534955559217
+            ]
+          },
+          "why": "The shoulder stopped short again, but the front view now shows the cube clear of the carpet. The wrist view confirms it is still seated. Tuck the arm for the turn toward the cup.",
+          "expected": "The arm reaches a tucked pose, the front view clears, and the wrist view confirms the cube is still held.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15230780656148898,
+              0.005996565884079878,
+              0.0064457860404219525
+            ]
+          },
+          "why": "The arm reached home and the wrist view confirms the cube is still held. The front camera missed the post-motion frame. Refresh it to check clearance before turning toward the cup.",
+          "expected": "A fresh front frame shows the floor ahead, and the wrist view confirms the cube remains seated."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.0,
+              "y": 0.0,
+              "theta": -55.0,
+              "duration_ms": 520
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15230780656148898,
+              0.005996565884079878,
+              0.0064457860404219525
+            ]
+          },
+          "why": "The front frame is back and shows clear carpet ahead. The wrist view confirms the cube is secure in the tucked arm. Pivot right in place toward the cup's last visible position.",
+          "expected": "More of the area to the right comes into the front view, and the cube remains seated."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.0,
+              "y": 0.0,
+              "theta": -55.0,
+              "duration_ms": 550
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15209957482545244,
+              0.006335799277881864,
+              0.00614107434136503
+            ]
+          },
+          "why": "The first pivot exposed more clear carpet to the right, and the wrist view shows the cube still seated. Continue the in-place turn to bring the cup into view.",
+          "expected": "The cup comes into the front view while the cube remains held."
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15206917997488978,
+              0.006857614489813461,
+              0.0061410757260488
+            ]
+          },
+          "why": "The cup is upright in the front view and the cube is still held. The turn left the front frame blurred. Get a settled view before measuring the cup base.",
+          "expected": "A sharp front frame shows the cup's floor contact and the wrist frame still shows the cube between the pads."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cup base",
+            "bbox_px": [
+              292.0,
+              321.0,
+              367.0,
+              339.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.4274,
+              0.0063,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.4274,
+              0.0063,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.15206917997488978,
+              0.006857614489813461,
+              0.0061410757260488
+            ],
+            "in_calibrated_region": false
+          },
+          "why": "The settled front view shows the upright cup and its floor contact, and the wrist view confirms the cube is held. Locate the cup base to guide the approach.",
+          "expected": "A current floor reference indicates whether the base needs another adjustment."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.14,
+              "y": 0.0,
+              "theta": 0.0,
+              "duration_ms": 720
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15223849023237113,
+              0.006866716281373189,
+              0.006268745648386101
+            ]
+          },
+          "why": "The cup is nearly centered but beyond placement reach. The front view shows clear carpet up to it. Advance a short distance with the cube tucked, then locate the cup again.",
+          "expected": "The cup stays upright and in view, with the cube still seated in the jaws."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cup base",
+            "bbox_px": [
+              291.0,
+              359.0,
+              392.0,
+              388.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.2898,
+              0.0015,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.2898,
+              0.0015,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": true,
+            "arm_xyz_m": [
+              0.15223849023237113,
+              0.006866716281373189,
+              0.006268745648386101
+            ],
+            "in_calibrated_region": true,
+            "drive_measurement": {
+              "accepted": false,
+              "reason": "locate sensitivity above 0.02 m per 3 px"
+            }
+          },
+          "why": "The cup is closer and still upright, and the wrist view confirms the cube remains held. Refresh the cup base position before moving the arm.",
+          "expected": "The host reports a current cup-base position for the raised approach."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.17,
+              0.0015,
+              0.13
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.17011346351355539,
+              0.0019768805572174166,
+              0.1239130186465817
+            ]
+          },
+          "why": "The refreshed cup base is within reach. Raise the held cube while the arm is still retracted so the next move can approach the rim from above.",
+          "expected": "The cube remains seated in the jaws and reaches a raised staging pose clear of the cup."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.26,
+              0.024,
+              0.132
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2548842888893272,
+              0.022391464030673033,
+              0.11656205133356243
+            ]
+          },
+          "why": "The wrist view confirms the cube stayed seated during the lift. Advance at clearance height to a slightly offset pose so the wrist camera can show the cup rim beside the cube.",
+          "expected": "The wrist view shows the rim without contact, and the cube remains held.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.291,
+              0.005,
+              0.132
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2849552600101847,
+              0.004924236935303828,
+              0.11438476053657634
+            ]
+          },
+          "why": "The elbow held short of the offset target. The wrist view shows the cup ahead and to the right, while the front view shows it upright. Advance toward its center with a raised target to preserve rim cl",
+          "expected": "More of the mouth comes into the wrist view, and the cube remains held clear of the rim.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.312,
+              -0.004,
+              0.13
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.30771221918425856,
+              -0.0037682699272136473,
+              0.11868123267290742
+            ]
+          },
+          "why": "The elbow again held short. The front view shows ample vertical clearance and a small lateral offset. The wrist view still clips the far rim, so advance slightly and shift right while staying raised.",
+          "expected": "Both inner rim arcs come into view, the cube aligns laterally, and the jaws remain clear of the lip."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.327,
+              -0.006,
+              0.13
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.320467321327445,
+              -0.004416154965840654,
+              0.11164044556769288
+            ]
+          },
+          "why": "The front view shows the jaws well above the lip and the cube nearly centered side to side. The wrist view still shows the opening ahead of the cube. Make a small forward correction at clearance heigh",
+          "expected": "The wrist view shows the opening farther under the cube, with the front view still showing clearance for the jaws.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.322,
+              -0.0044,
+              0.137
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.3195892509542899,
+              -0.004831357403049172,
+              0.12113345337180717
+            ]
+          },
+          "why": "The elbow again left the gripper lower than commanded. The wrist view now shows the rim centered side to side behind the cube. Raise from the measured pose while keeping the horizontal position nearly",
+          "expected": "The measured height increases, the cube stays seated, and both views support the release clearance check.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.3195892509542899,
+              -0.004831357403049172,
+              0.12113345337180717
+            ]
+          },
+          "why": "The arm rose and the wrist view shows the cube still held, with rim visible on both sides of it in depth. Refresh the missing front frame to check both jaws' opening clearance at this pose.",
+          "expected": "Fresh views show the cube's alignment over the opening and the jaw tips' clearance above the lip."
+        },
+        {
+          "tool": "gripper",
+          "args": {
+            "gripper_percent": 54.6
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.3195892509542899,
+              -0.004831357403049172,
+              0.12113345337180717
+            ]
+          },
+          "why": "The wrist view shows the opening centered around the held cube, with rim visible ahead of and behind it. The front view confirms lateral alignment and a clear vertical gap between both jaw tips and th",
+          "expected": "The cube drops into the cup, the jaws are empty, and the cup stays upright.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.3195892509542899,
+              -0.004831357403049172,
+              0.12113345337180717
+            ]
+          },
+          "why": "The wrist view shows empty jaws and the cup opening. The front frame is missing, so refresh both views to check where the cube settled.",
+          "expected": "The front view shows whether the cube is resting inside the upright cup.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "home",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.1523,
+              0.006,
+              0.0064
+            ],
+            "arm_xyz_m": [
+              0.15230780656148898,
+              0.005996565884079878,
+              0.0064457860404219525
+            ]
+          },
+          "why": "The release missed. The front view shows the cube on the carpet left of the upright cup, and the wrist view shows the empty mouth. Retract to clear the front view for a fresh locate and regrasp.",
+          "expected": "The arm is tucked and the cube remains visible on the carpet.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15230780656148898,
+              0.005996565884079878,
+              0.0064457860404219525
+            ]
+          },
+          "why": "The arm reached home and the wrist view shows empty jaws. Refresh the missing front frame to locate the dropped cube and check clearance for the regrasp.",
+          "expected": "The front view shows the dropped cube and the upright cup."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.0,
+              "y": 0.0,
+              "theta": 38.0,
+              "duration_ms": 450
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [],
+          "result": {
+            "arm_xyz_m": [
+              0.152427254526103,
+              0.006876863452606336,
+              0.006573748973983648
+            ]
+          },
+          "why": "The dropped cube is well left of the arm's working area. The front view shows clear carpet for an in-place turn. Pivot left with the arm tucked to bring the cube toward center.",
+          "expected": "The cube shifts toward the center and remains clear of the cup for a fresh locate."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              281.0,
+              343.0,
+              340.0,
+              406.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "xyz_m": [
+              0.327,
+              0.0148,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.327,
+              0.0148,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": false,
+            "arm_xyz_m": [
+              0.152427254526103,
+              0.006876863452606336,
+              0.006573748973983648
+            ],
+            "in_calibrated_region": false
+          },
+          "why": "The cube is now near the center with the cup off to the right. Locate the cube at its new floor position for the regrasp.",
+          "expected": "The host returns a fresh grasp point and reachability check."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.115,
+              "y": 0.0,
+              "theta": 0.0,
+              "duration_ms": 420
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.152427254526103,
+              0.006876863452606336,
+              0.006573748973983648
+            ]
+          },
+          "why": "The cube is nearly centered but still out of grasp reach. The carpet directly ahead is clear and the cup is off to the right. Advance briefly to give the pads room to seat.",
+          "expected": "The cube stays visible and comes within grasp reach without disturbing the cup."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cube",
+            "bbox_px": [
+              300.0,
+              358.0,
+              374.0,
+              442.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "xyz_m": [
+              0.2917,
+              0.0031,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.2917,
+              0.0031,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": true,
+            "arm_xyz_m": [
+              0.152427254526103,
+              0.006876863452606336,
+              0.006573748973983648
+            ],
+            "in_calibrated_region": true,
+            "drive_measurement": {
+              "accepted": true,
+              "at": "2026-11-19T08:31:29.752580+00:00",
+              "run": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+              "label": "cube",
+              "commanded_m": [
+                0.0483,
+                0.0
+              ],
+              "measured_shift_m": [
+                -0.0353,
+                -0.0117
+              ],
+              "gain": 0.731,
+              "axis": "forward"
+            }
+          },
+          "why": "The cube is larger and centered after the advance. Locate it from the current front view before extending the gripper.",
+          "expected": "A fresh, reachable cube position guides the regrasp."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.2917,
+              0.0031,
+              -0.05
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.28590127559511314,
+              0.00266341652000206,
+              -0.055293295674935204
+            ]
+          },
+          "why": "The new cube location is reachable. Bring the open jaws to a hover over it for a wrist-guided regrasp.",
+          "expected": "The wrist view shows the cube ahead of the open pads, ready for a controlled descent."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.299,
+              0.007,
+              -0.066
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.29606124065729766,
+              0.0047170379714986665,
+              -0.0685362041199542
+            ]
+          },
+          "why": "Both views show the cube between the open jaws. Advance slightly and lower the pads to seat them on the cube's sides.",
+          "expected": "The pads flank the cube at grasp height without pushing it across the carpet."
+        },
+        {
+          "tool": "gripper",
+          "args": {
+            "gripper_percent": 26.0
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.29552248554624055,
+              0.007070845868733657,
+              -0.06846593113964752
+            ]
+          },
+          "why": "The front and wrist views show the pads flanking the cube at grasp height. Close the jaws and check the grip before lifting.",
+          "expected": "The cube seats against both pads and the settled opening stays above the monitor threshold."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.281,
+              0.007,
+              -0.033
+            ],
+            "approach": "grasp"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S002"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2706238099163599,
+              0.005747117572059641,
+              -0.046035709102636546
+            ]
+          },
+          "why": "The wrist view shows the cube seated against both pads and the opening is above the monitor threshold. Lift inward and up over the carpet to test the regrasp.",
+          "expected": "The cube clears the carpet and stays between the pads during the monitored lift.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "home",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.1501,
+              0.0059,
+              0.0054
+            ],
+            "arm_xyz_m": [
+              0.1500862211143406,
+              0.005894239132637716,
+              0.005431670203499203
+            ]
+          },
+          "why": "The shoulder held short, but the arm lifted and the wrist view shows the cube still seated. Tuck the arm before turning toward the cup.",
+          "expected": "The arm reaches home and the cube stays seated in the jaws.",
+          "diagnosis": "inspection"
+        },
+        {
+          "tool": "observe",
+          "args": {},
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15118105331156292,
+              0.006117651836813155,
+              0.005948415632354154
+            ]
+          },
+          "why": "The arm is tucked and the wrist view confirms the regrasp held. Refresh the missing front image before turning toward the cup.",
+          "expected": "A fresh front view shows clearance for the pivot toward the cup."
+        },
+        {
+          "tool": "drive",
+          "args": {
+            "drive": {
+              "x": 0.0,
+              "y": 0.0,
+              "theta": -40.0,
+              "duration_ms": 460
+            }
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.15119031662088903,
+              0.005945093999139913,
+              0.005948415174456365
+            ]
+          },
+          "why": "The front view shows clear carpet for a pivot and the upright cup to the right. Turn toward it in place with the cube tucked.",
+          "expected": "The cup moves toward the center of the front view and the cube stays in the jaws."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.17,
+              0.002,
+              0.13
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.17010219534797946,
+              0.002380073763521079,
+              0.12324773395819257
+            ]
+          },
+          "why": "The cup is upright and the cube stayed seated through the turn. Raise the cube in a retracted pose while keeping clear of the cup. Use the settled front view to locate the base before extending.",
+          "expected": "The cube reaches the raised staging pose and the cup remains undisturbed."
+        },
+        {
+          "tool": "locate",
+          "args": {
+            "label": "cup base",
+            "bbox_px": [
+              275.0,
+              380.0,
+              420.0,
+              430.0
+            ]
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "xyz_m": [
+              0.2591,
+              0.0006,
+              -0.0901
+            ],
+            "xyz_m_raw": [
+              0.2591,
+              0.0006,
+              -0.0901
+            ],
+            "locate_offset_applied": false,
+            "reachable": true,
+            "arm_xyz_m": [
+              0.17010219534797946,
+              0.002380073763521079,
+              0.12324773395819257
+            ],
+            "in_calibrated_region": true
+          },
+          "why": "The settled front view shows the cup base clearly, and the wrist view confirms the cube is still held. Measure the cup from the new stance before extending.",
+          "expected": "A fresh base position guides the approach to the cup opening."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.282,
+              -0.004,
+              0.117
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.27705145651782787,
+              -0.003250855785588284,
+              0.10602429822060422
+            ]
+          },
+          "why": "The cup is closer in this stance. Approach from the raised pose with less forward extension relative to the cup base. Use both views to check alignment at a shorter drop height.",
+          "expected": "The held cube approaches the mouth with both pads still above the lip."
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.293,
+              -0.0033,
+              0.103
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2843503923274402,
+              -0.0033739691121616334,
+              0.0866171755752892
+            ]
+          },
+          "why": "The front view shows lateral alignment and space above the lip. The wrist view still places much of the mouth ahead of the cube. Advance slightly and bring the cube closer to the opening to reduce the",
+          "expected": "The cube is aligned over the mouth at a shorter drop height, with both jaw tips clear of the lip.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "move_to",
+          "args": {
+            "xyz_m": [
+              0.301,
+              -0.0033,
+              0.109
+            ],
+            "approach": "free"
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2931015246675883,
+              -0.003521653686057856,
+              0.09222133854967053
+            ]
+          },
+          "why": "The elbow held short and left the jaws close to the lip. From the measured pose, shift the cube slightly farther over the opening and restore clearance for the jaw sweep.",
+          "expected": "The cup remains upright, with the cube aligned over the opening and visible clearance below both jaw tips.",
+          "diagnosis": "execution"
+        },
+        {
+          "tool": "gripper",
+          "args": {
+            "gripper_percent": 54.6
+          },
+          "status": "ok",
+          "error": null,
+          "skills_applied": [
+            "S001"
+          ],
+          "result": {
+            "arm_xyz_m": [
+              0.2931015246675883,
+              -0.003521653686057856,
+              0.09222133854967053
+            ]
+          },
+          "why": "The elbow settled short, but the measured pose is stable. The front view shows the cube centered just above the mouth and the jaw tips clear along their outward paths. Release from this shorter drop h",
+          "expected": "The cube drops through the opening and the cup stays upright."
+        }
+      ],
+      "hypothesis_tested": null,
+      "hypothesis_change": "The recalled grasp hypothesis is already supported and the near-rim hypothesis remains inconclusive. The plan applies the grasp repair and adds R1's approximately 1 cm rise and full jaw-sweep check to address possible lip contact.",
+      "verdict": "done",
+      "reason": "The front camera shows the cube resting at the bottom of the upright cup. The wrist camera confirms the cube is inside the rim and the open jaws are empty.",
+      "lesson": "Release close above the rim with the arm stationary, then check the cup bottom through the front camera and through the opening with the wrist camera.",
+      "failed_approach": "",
+      "same_as_ledger": null,
+      "verification": {
+        "tool": "confirm",
+        "reason": "Fresh front and wrist images confirm that the cube is resting at the bottom of the upright cup.",
+        "failed_approach": "",
+        "same_as_ledger": null
+      }
+    }
+  ],
+  "located_objects": {
+    "cube": {
+      "ok": true,
+      "xyz_m": [
+        0.2917,
+        0.0031,
+        -0.0901
+      ],
+      "pixel": [
+        337.0,
+        358.0
+      ],
+      "bbox_px": [
+        300.0,
+        358.0,
+        374.0,
+        442.0
+      ],
+      "frame": "arm_base",
+      "meaning": "gripper grasp point for an object resting on the floor (grasp_plane_z_m)",
+      "horizontal_distance_m": 0.1449,
+      "xy_change_per_3px_m": 0.0059,
+      "in_calibrated_region": true,
+      "drive_measurement": {
+        "accepted": true,
+        "at": "2026-11-19T08:31:29.752580+00:00",
+        "run": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+        "label": "cube",
+        "commanded_m": [
+          0.0483,
+          0.0
+        ],
+        "measured_shift_m": [
+          -0.0353,
+          -0.0117
+        ],
+        "gain": 0.731,
+        "axis": "forward"
+      },
+      "xyz_m_raw": [
+        0.2917,
+        0.0031,
+        -0.0901
+      ],
+      "locate_offset_applied": false,
+      "reachable": true,
+      "reach": {
+        "hover": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 168.2
+        },
+        "grasp": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 184.6
+        }
+      },
+      "observation_id": "026c2af9-9e3c-44f6-9155-a62ba1402eb6",
+      "stale": "base moved after this was located; locate again"
+    },
+    "cup base": {
+      "ok": true,
+      "xyz_m": [
+        0.2591,
+        0.0006,
+        -0.0901
+      ],
+      "pixel": [
+        347.5,
+        380.0
+      ],
+      "bbox_px": [
+        275.0,
+        380.0,
+        420.0,
+        430.0
+      ],
+      "frame": "arm_base",
+      "meaning": "gripper grasp point for an object resting on the floor (grasp_plane_z_m)",
+      "horizontal_distance_m": 0.1124,
+      "xy_change_per_3px_m": 0.0036,
+      "in_calibrated_region": true,
+      "xyz_m_raw": [
+        0.2591,
+        0.0006,
+        -0.0901
+      ],
+      "locate_offset_applied": false,
+      "reachable": true,
+      "reach": {
+        "hover": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 145.3
+        },
+        "grasp": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 158.5
+        }
+      },
+      "observation_id": "f3e90012-131f-43e7-8490-d14b44ce8b93",
+      "stale": null
+    }
+  },
+  "memory": {
+    "verification": {
+      "verify_confirmed": true,
+      "executed_skills": true,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 54.146,
+      "passed": true
+    },
+    "hypotheses": [],
+    "ledger": {
+      "recorded": [],
+      "resolved": [
+        "F002",
+        "F003"
+      ]
+    },
+    "reuse": {
+      "S001": "confirmed",
+      "S002": "confirmed",
+      "S003": "confirmed"
+    },
+    "library": {
+      "added": [
+        "S004"
+      ],
+      "confirmed": []
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.8,
+        "spread": 0.231,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    }
+  }
+}

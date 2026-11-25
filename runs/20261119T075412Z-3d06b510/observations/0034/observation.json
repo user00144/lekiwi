@@ -1,0 +1,336 @@
+{
+  "request_id": "2766eb8b30fe48a88cf2ac8530950064",
+  "status": "completed",
+  "execution": {
+    "action_id": "c94e78c85e9e42c691ec7025e9099af5",
+    "outcome": "completed",
+    "command_sent": true,
+    "arm_reached": true,
+    "base_stop_command_sent": null,
+    "base_stop_verified": null,
+    "simulated": false,
+    "arm_motion": {
+      "targets": {
+        "shoulder_pan": -12.110288273931664,
+        "shoulder_lift": 53.961222740746514,
+        "elbow_flex": -22.823727145899607,
+        "wrist_flex": 66.74571605421124,
+        "wrist_roll": -84.44599999979424
+      },
+      "measured": {
+        "shoulder_pan": -11.736263736263735,
+        "shoulder_lift": 53.75824175824176,
+        "elbow_flex": -21.054945054945055,
+        "wrist_flex": 67.03296703296704,
+        "wrist_roll": -84.3956043956044
+      },
+      "reached": true,
+      "tolerance_deg": 2,
+      "tolerance_percent": 5,
+      "timestamp": 1795075479.5502703,
+      "communication_recoveries": [],
+      "monitor": {
+        "gripper_min_percent": null,
+        "gripper_samples": 0,
+        "gripper_min_seen": null,
+        "telemetry_samples": 57,
+        "max_following_error_deg": {
+          "shoulder_pan": 0.51,
+          "shoulder_lift": 1.43,
+          "elbow_flex": 2.55,
+          "wrist_flex": 0.39,
+          "wrist_roll": 0.09
+        },
+        "read_errors": 0,
+        "interpolation_elapsed_s": 6.9,
+        "planned_s": 6.9
+      }
+    },
+    "motion_finished_at": 1795075479.5510595
+  },
+  "capabilities": {
+    "guarded_execution": 1,
+    "arm_reconciliation": 1,
+    "arm_motion_warning": 1,
+    "arm_motion_monitor": 1
+  },
+  "action_context": {
+    "runtime_id": "7987ba41-0677-452c-a333-782cbd893388",
+    "observation_id": "aa53629d-14ff-49eb-8c9b-03c485e8b71a",
+    "movement_allowed": true,
+    "max_age_s": 60.0
+  },
+  "observation": {
+    "timestamp": 1795075479.6230097,
+    "simulated": false,
+    "cameras": {
+      "front": {
+        "available": true,
+        "encoding": "jpeg_base64",
+        "width": 640,
+        "height": 480,
+        "timestamp": 1795075479.5673523,
+        "age_s": 0.062,
+        "error": null
+      },
+      "wrist": {
+        "available": true,
+        "encoding": "jpeg_base64",
+        "width": 640,
+        "height": 480,
+        "timestamp": 1795075479.5946448,
+        "age_s": 0.0403,
+        "error": null
+      }
+    },
+    "radar": {
+      "available": true,
+      "frame": 108876,
+      "count": 3,
+      "points_xyzd": [
+        [
+          0.4688,
+          0.5854,
+          -0.0098,
+          0.0
+        ],
+        [
+          -2.3204,
+          1.4672,
+          0.1612,
+          0.0
+        ],
+        [
+          -7.2314,
+          5.1876,
+          0.0956,
+          0.0
+        ]
+      ],
+      "snr_db": [
+        27.2,
+        23.4,
+        16.5
+      ],
+      "dropped_packets": 1,
+      "timestamp": 1795075479.6092196,
+      "age_s": 0.0258,
+      "error": null
+    },
+    "ego": {
+      "available": true,
+      "port": "/dev/ttyACM2",
+      "joints": {
+        "shoulder_pan": -11.912,
+        "shoulder_lift": 54.462,
+        "elbow_flex": -21.495,
+        "wrist_flex": 67.033,
+        "wrist_roll": -84.396,
+        "gripper": 54.146
+      },
+      "angles": [
+        -11.912,
+        54.462,
+        -21.495,
+        67.033,
+        -84.396,
+        54.146
+      ],
+      "joint_names": [
+        "shoulder_pan",
+        "shoulder_lift",
+        "elbow_flex",
+        "wrist_flex",
+        "wrist_roll",
+        "gripper"
+      ],
+      "raw": {
+        "shoulder_pan": 1951,
+        "shoulder_lift": 2577,
+        "elbow_flex": 1775,
+        "wrist_flex": 2773,
+        "wrist_roll": 1984,
+        "gripper": 2593
+      },
+      "timestamp": 1795075479.6378462,
+      "error": null,
+      "limits": {
+        "shoulder_pan": {
+          "min": -114.15384615384616,
+          "max": 114.15384615384616,
+          "max_speed": 30,
+          "unit": "deg"
+        },
+        "shoulder_lift": {
+          "min": -105.27472527472527,
+          "max": 105.27472527472527,
+          "max_speed": 30,
+          "unit": "deg"
+        },
+        "elbow_flex": {
+          "min": -94.46153846153847,
+          "max": 94.46153846153847,
+          "max_speed": 30,
+          "unit": "deg"
+        },
+        "wrist_flex": {
+          "min": -104.04395604395604,
+          "max": 104.04395604395604,
+          "max_speed": 30,
+          "unit": "deg"
+        },
+        "wrist_roll": {
+          "min": -94.94505494505495,
+          "max": 94.94505494505495,
+          "max_speed": 30,
+          "unit": "deg"
+        },
+        "gripper": {
+          "min": 0,
+          "max": 100,
+          "max_speed": 50,
+          "unit": "%"
+        }
+      },
+      "last_motion": {
+        "targets": {
+          "shoulder_pan": -12.110288273931664,
+          "shoulder_lift": 53.961222740746514,
+          "elbow_flex": -22.823727145899607,
+          "wrist_flex": 66.74571605421124,
+          "wrist_roll": -84.44599999979424
+        },
+        "measured": {
+          "shoulder_pan": -11.736263736263735,
+          "shoulder_lift": 53.75824175824176,
+          "elbow_flex": -21.054945054945055,
+          "wrist_flex": 67.03296703296704,
+          "wrist_roll": -84.3956043956044
+        },
+        "reached": true,
+        "tolerance_deg": 2,
+        "tolerance_percent": 5,
+        "timestamp": 1795075479.5502703,
+        "communication_recoveries": [],
+        "monitor": {
+          "gripper_min_percent": null,
+          "gripper_samples": 0,
+          "gripper_min_seen": null,
+          "telemetry_samples": 57,
+          "max_following_error_deg": {
+            "shoulder_pan": 0.51,
+            "shoulder_lift": 1.43,
+            "elbow_flex": 2.55,
+            "wrist_flex": 0.39,
+            "wrist_roll": 0.09
+          },
+          "read_errors": 0,
+          "interpolation_elapsed_s": 6.9,
+          "planned_s": 6.9
+        }
+      },
+      "calibration_id": "28c02358bcacace0cebc405b747ff4796fc4f1430f3530d193d55dc8a6779f75",
+      "control": {
+        "revision": "arm-gain-v7",
+        "max_duration_ms": 20000,
+        "feedback_timeout_s": 2.0,
+        "tolerance_deg": 2,
+        "tolerance_percent": 5,
+        "warning_max_error_deg": 10.0,
+        "hold_stability_timeout_s": 2.0,
+        "p_coefficient": {
+          "configured": 32,
+          "joints": {
+            "shoulder_pan": {
+              "before": 32,
+              "after": 32,
+              "eeprom_lock": 1
+            },
+            "shoulder_lift": {
+              "before": 32,
+              "after": 32,
+              "eeprom_lock": 1
+            },
+            "elbow_flex": {
+              "before": 32,
+              "after": 32,
+              "eeprom_lock": 1
+            },
+            "wrist_flex": {
+              "before": 32,
+              "after": 32,
+              "eeprom_lock": 1
+            },
+            "wrist_roll": {
+              "before": 32,
+              "after": 32,
+              "eeprom_lock": 1
+            }
+          },
+          "error": null,
+          "applied_at": 1795074845.6686678
+        }
+      },
+      "calibration_status": {
+        "valid": true,
+        "out_of_range": [],
+        "missing_joints": []
+      },
+      "communication_retries": []
+    },
+    "imu": {
+      "available": true,
+      "calibrated": true,
+      "error": null,
+      "estimate_valid": true,
+      "displacement_m": [
+        -26203.00288257702,
+        57840.1246586354,
+        -2971.82080952018
+      ],
+      "velocity_m_s": [
+        -141.5632458326108,
+        256.83994481168804,
+        -12.752187226367203
+      ],
+      "frame": "startup_gravity_aligned_sensor",
+      "simulated": false,
+      "estimate_method": "inertial_double_integration",
+      "estimate_note": "Relative estimate only; drift accumulates. Initial rest assumed; no wheel/vision correction.",
+      "accel_m_s2": [
+        0.05746083984375,
+        -0.8906430175781249,
+        9.329006768798827
+      ],
+      "gyro_deg_s": [
+        0.30487804878048785,
+        -0.3658536585365854,
+        0.5182926829268293
+      ],
+      "temperature_c": 27.33984375,
+      "saturated": false,
+      "timestamp": 1795075479.6299272,
+      "origin_id": "d7e1859e421448d79c63a292391d0478",
+      "origin_timestamp": 1795074851.7821639,
+      "orientation_deg": [
+        -5.623559163421716,
+        -3.449628089719345,
+        -57.88127774496448
+      ],
+      "linear_accel_m_s2": [
+        -0.250860038697458,
+        0.4638886139801687,
+        -0.10953821890625193
+      ],
+      "gyro_corrected_deg_s": [
+        -0.027591463414633977,
+        -0.1430386178861793,
+        0.09192073170731907
+      ],
+      "estimate_error": null,
+      "age_s": 0.0085
+    },
+    "observation_id": "aa53629d-14ff-49eb-8c9b-03c485e8b71a",
+    "runtime_id": "7987ba41-0677-452c-a333-782cbd893388"
+  }
+}

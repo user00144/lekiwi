@@ -1,0 +1,562 @@
+{
+  "version": 1,
+  "robot_id": "kiwi-01",
+  "drive_samples": [
+    {
+      "at": "2026-11-18T12:28:58.924408+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T115502Z-8463ab2d",
+      "label": "silver cube",
+      "commanded_m": [
+        0.05,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.048,
+        -0.0007
+      ],
+      "gain": 0.96,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T12:28:58.924513+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T121002Z-ad6198fd",
+      "label": "silver cube",
+      "commanded_m": [
+        0.1,
+        0.01
+      ],
+      "measured_shift_m": [
+        -0.1013,
+        -0.0185
+      ],
+      "gain": 1.021,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T12:28:58.924531+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T121002Z-ad6198fd",
+      "label": "silver cube",
+      "commanded_m": [
+        0.07,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0554,
+        -0.0026
+      ],
+      "gain": 0.791,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T12:28:58.924546+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T121002Z-ad6198fd",
+      "label": "silver cube",
+      "commanded_m": [
+        0.035,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0332,
+        -0.0027
+      ],
+      "gain": 0.949,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T12:28:58.924627+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T121335Z-244a2070",
+      "label": "silver cube",
+      "commanded_m": [
+        0.09,
+        0.005
+      ],
+      "measured_shift_m": [
+        -0.1003,
+        -0.0102
+      ],
+      "gain": 1.117,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T12:28:58.924643+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261117T121335Z-244a2070",
+      "label": "silver cube",
+      "commanded_m": [
+        0.04,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0337,
+        -0.0009
+      ],
+      "gain": 0.843,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T13:41:57.716483+00:00",
+      "run": "/home/jwshin/Lekiwi/TEMP/korean-archive-20261118/runs/20261118T134023Z-9eae1e82",
+      "label": "silver cube",
+      "commanded_m": [
+        0.108,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.1096,
+        -0.0074
+      ],
+      "gain": 1.015,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:00:19.922938+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T135834Z-5b6629bb",
+      "label": "cube",
+      "commanded_m": [
+        0.128,
+        0.026
+      ],
+      "measured_shift_m": [
+        -0.105,
+        -0.042
+      ],
+      "gain": 0.852,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:07:06.653658+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T140515Z-abe7827c",
+      "label": "cube",
+      "commanded_m": [
+        0.0714,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0756,
+        -0.0252
+      ],
+      "gain": 1.059,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:09:04.622803+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T140515Z-abe7827c",
+      "label": "cup base",
+      "commanded_m": [
+        0.0624,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0313,
+        0.0064
+      ],
+      "gain": 0.502,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:17:57.541047+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T141624Z-d55ffcaa",
+      "label": "cube",
+      "commanded_m": [
+        0.0572,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0674,
+        -0.0188
+      ],
+      "gain": 1.178,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:25:07.724589+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T142312Z-e961911c",
+      "label": "cube",
+      "commanded_m": [
+        0.0748,
+        0.0238
+      ],
+      "measured_shift_m": [
+        -0.0638,
+        -0.0395
+      ],
+      "gain": 0.927,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:28:45.284322+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T142312Z-e961911c",
+      "label": "cube",
+      "commanded_m": [
+        0.0,
+        0.068
+      ],
+      "measured_shift_m": [
+        0.0148,
+        -0.058
+      ],
+      "gain": 0.853,
+      "axis": "lateral"
+    },
+    {
+      "at": "2026-11-18T14:28:58.300207+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T142312Z-e961911c",
+      "label": "cube",
+      "commanded_m": [
+        0.0651,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0359,
+        -0.0108
+      ],
+      "gain": 0.551,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:29:13.699362+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T142312Z-e961911c",
+      "label": "cube",
+      "commanded_m": [
+        0.0315,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0351,
+        -0.0058
+      ],
+      "gain": 1.114,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:38:21.467052+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T143454Z-75609fc3",
+      "label": "cup base",
+      "commanded_m": [
+        0.065,
+        -0.0488
+      ],
+      "measured_shift_m": [
+        -0.043,
+        0.0242
+      ],
+      "gain": 0.602,
+      "axis": "mixed"
+    },
+    {
+      "at": "2026-11-18T14:39:06.689928+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T143454Z-75609fc3",
+      "label": "cube",
+      "commanded_m": [
+        0.0423,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0357,
+        -0.0035
+      ],
+      "gain": 0.844,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-18T14:52:54.622919+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261118T145113Z-3fa3637f",
+      "label": "cube",
+      "commanded_m": [
+        0.033,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0467,
+        -0.0119
+      ],
+      "gain": 1.415,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T06:36:14.637991+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T063435Z-69088974",
+      "label": "cube",
+      "commanded_m": [
+        0.1062,
+        0.0102
+      ],
+      "measured_shift_m": [
+        -0.1161,
+        -0.0414
+      ],
+      "gain": 1.12,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T06:37:23.330549+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T063435Z-69088974",
+      "label": "cup floor footprint",
+      "commanded_m": [
+        0.0531,
+        -0.0236
+      ],
+      "measured_shift_m": [
+        -0.0289,
+        0.0106
+      ],
+      "gain": 0.529,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T06:48:03.447063+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T064614Z-32948fd5",
+      "label": "cube",
+      "commanded_m": [
+        0.055,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0456,
+        -0.0069
+      ],
+      "gain": 0.829,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T06:49:31.901672+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T064614Z-32948fd5",
+      "label": "cup floor footprint",
+      "commanded_m": [
+        0.045,
+        -0.0375
+      ],
+      "measured_shift_m": [
+        -0.0283,
+        0.0217
+      ],
+      "gain": 0.608,
+      "axis": "mixed"
+    },
+    {
+      "at": "2026-11-19T07:08:40.553789+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T070645Z-4246af6b",
+      "label": "cube",
+      "commanded_m": [
+        0.126,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.1386,
+        -0.0256
+      ],
+      "gain": 1.1,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:12:46.359536+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T070645Z-4246af6b",
+      "label": "cube",
+      "commanded_m": [
+        0.0693,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0658,
+        0.0056
+      ],
+      "gain": 0.949,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:22:50.015271+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T072020Z-2726195f",
+      "label": "cube",
+      "commanded_m": [
+        0.0665,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0697,
+        -0.0027
+      ],
+      "gain": 1.048,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:27:52.216601+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T072020Z-2726195f",
+      "label": "cube",
+      "commanded_m": [
+        0.034,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0298,
+        0.0034
+      ],
+      "gain": 0.876,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:29:12.164475+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T072020Z-2726195f",
+      "label": "cup base",
+      "commanded_m": [
+        0.0451,
+        0.0132
+      ],
+      "measured_shift_m": [
+        -0.0171,
+        -0.0184
+      ],
+      "gain": 0.46,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:50:51.351724+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T074250Z-f07b1095",
+      "label": "cup base",
+      "commanded_m": [
+        0.1258,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0586,
+        0.0226
+      ],
+      "gain": 0.466,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:51:05.796081+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T074250Z-f07b1095",
+      "label": "cup base",
+      "commanded_m": [
+        0.0732,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.056,
+        -0.0003
+      ],
+      "gain": 0.765,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:56:49.005349+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+      "label": "cube",
+      "commanded_m": [
+        0.0572,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0654,
+        -0.0014
+      ],
+      "gain": 1.143,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:59:00.069280+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+      "label": "cup base",
+      "commanded_m": [
+        0.0923,
+        0.0142
+      ],
+      "measured_shift_m": [
+        -0.0374,
+        -0.012
+      ],
+      "gain": 0.415,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T07:59:16.060850+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+      "label": "cup base",
+      "commanded_m": [
+        0.066,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0431,
+        -0.0054
+      ],
+      "gain": 0.653,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T08:04:15.329662+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+      "label": "cube",
+      "commanded_m": [
+        0.0282,
+        0.0376
+      ],
+      "measured_shift_m": [
+        -0.0269,
+        -0.0252
+      ],
+      "gain": 0.772,
+      "axis": "mixed"
+    },
+    {
+      "at": "2026-11-19T08:15:08.413557+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T081234Z-93f63080",
+      "label": "cube",
+      "commanded_m": [
+        0.03,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0349,
+        -0.0017
+      ],
+      "gain": 1.163,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T08:17:32.290874+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T081234Z-93f63080",
+      "label": "cup base",
+      "commanded_m": [
+        0.0528,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.031,
+        0.0005
+      ],
+      "gain": 0.587,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T08:26:13.753385+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+      "label": "cube",
+      "commanded_m": [
+        0.0636,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0587,
+        -0.0016
+      ],
+      "gain": 0.923,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-11-19T08:31:29.752580+00:00",
+      "run": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+      "label": "cube",
+      "commanded_m": [
+        0.0483,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0353,
+        -0.0117
+      ],
+      "gain": 0.731,
+      "axis": "forward"
+    }
+  ],
+  "locate_samples": []
+}

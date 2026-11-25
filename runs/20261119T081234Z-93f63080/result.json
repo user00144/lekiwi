@@ -1,0 +1,186 @@
+{
+  "status": "uncertain_execution",
+  "detail": "Execution error: observation or result not confirmed",
+  "robot_id": "kiwi-01",
+  "task": "Inspect Front and Wrist Camera, and Place the cube into the cup",
+  "steps": 31,
+  "action_attempts": 17,
+  "observations": 20,
+  "elapsed_s": 320.151,
+  "completion_claim": null,
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": "cc26bfc9aca5492d8544268845f33536",
+  "automatic_resume": false,
+  "run_dir": "/home/jwshin/Lekiwi/runs/20261119T081234Z-93f63080",
+  "loop": "plan-act",
+  "attempts": [],
+  "located_objects": {
+    "cube": {
+      "ok": true,
+      "xyz_m": [
+        0.2573,
+        -0.0201,
+        -0.0901
+      ],
+      "pixel": [
+        421.0,
+        380.0
+      ],
+      "bbox_px": [
+        368.0,
+        380.0,
+        474.0,
+        480.0
+      ],
+      "frame": "arm_base",
+      "meaning": "gripper grasp point for an object resting on the floor (grasp_plane_z_m)",
+      "horizontal_distance_m": 0.1134,
+      "xy_change_per_3px_m": 0.0036,
+      "in_calibrated_region": true,
+      "drive_measurement": {
+        "accepted": true,
+        "at": "2026-11-19T08:15:08.413557+00:00",
+        "run": "/home/jwshin/Lekiwi/runs/20261119T081234Z-93f63080",
+        "label": "cube",
+        "commanded_m": [
+          0.03,
+          0.0
+        ],
+        "measured_shift_m": [
+          -0.0349,
+          -0.0017
+        ],
+        "gain": 1.163,
+        "axis": "forward"
+      },
+      "xyz_m_raw": [
+        0.2573,
+        -0.0201,
+        -0.0901
+      ],
+      "locate_offset_applied": false,
+      "reachable": true,
+      "reach": {
+        "hover": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 142.0
+        },
+        "grasp": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 155.2
+        }
+      },
+      "observation_id": "75b2b9ae-f39a-4f41-8684-dfb5b85771e7",
+      "stale": "base moved after this was located; locate again"
+    },
+    "cup base": {
+      "ok": true,
+      "xyz_m": [
+        0.2824,
+        0.0145,
+        -0.0901
+      ],
+      "pixel": [
+        304.5,
+        363.0
+      ],
+      "bbox_px": [
+        247.0,
+        363.0,
+        362.0,
+        397.0
+      ],
+      "frame": "arm_base",
+      "meaning": "gripper grasp point for an object resting on the floor (grasp_plane_z_m)",
+      "horizontal_distance_m": 0.1359,
+      "xy_change_per_3px_m": 0.0052,
+      "in_calibrated_region": true,
+      "drive_measurement": {
+        "accepted": true,
+        "at": "2026-11-19T08:17:32.290874+00:00",
+        "run": "/home/jwshin/Lekiwi/runs/20261119T081234Z-93f63080",
+        "label": "cup base",
+        "commanded_m": [
+          0.0528,
+          0.0
+        ],
+        "measured_shift_m": [
+          -0.031,
+          0.0005
+        ],
+        "gain": 0.587,
+        "axis": "forward"
+      },
+      "xyz_m_raw": [
+        0.2824,
+        0.0145,
+        -0.0901
+      ],
+      "locate_offset_applied": false,
+      "reachable": true,
+      "reach": {
+        "hover": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 157.6
+        },
+        "grasp": {
+          "executable": true,
+          "reason_codes": [],
+          "joint_span_deg": 171.8
+        }
+      },
+      "observation_id": "70e7a0bb-2090-4d1c-993c-ad4aca3dc2ff",
+      "stale": null
+    }
+  },
+  "memory": {
+    "verification": {
+      "verify_confirmed": false,
+      "executed_skills": false,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 27.661,
+      "passed": false
+    },
+    "hypotheses": [],
+    "ledger": {
+      "recorded": [],
+      "resolved": []
+    },
+    "reuse": {},
+    "library": {
+      "skipped": "episode success not verified",
+      "verification": {
+        "verify_confirmed": false,
+        "executed_skills": false,
+        "no_unresolved_motion_failure": true,
+        "expected_gripper_state": null,
+        "gripper_percent": 27.661,
+        "passed": false
+      }
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.8,
+        "spread": 0.231,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    }
+  }
+}

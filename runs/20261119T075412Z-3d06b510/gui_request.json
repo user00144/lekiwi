@@ -1,0 +1,13 @@
+{
+  "instruction": "Inspect Front and Wrist Camera, and Place the cube into the cup",
+  "robot_id": "kiwi-01",
+  "model": null,
+  "limits": {
+    "max_actions": 120,
+    "max_steps": 60,
+    "max_seconds": 1200.0
+  },
+  "execute": true,
+  "mode": "live",
+  "started_at": "2026-11-19T07:54:12.793149+00:00"
+}
