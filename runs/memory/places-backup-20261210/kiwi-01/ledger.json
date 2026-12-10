@@ -1,0 +1,1729 @@
+{
+  "version": 1,
+  "robot_id": "kiwi-01",
+  "recognitions": [
+    {
+      "recognition_id": "R01",
+      "view_id": "V0001",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T104219Z-f7b34cdd",
+      "at": "2026-12-10T10:43:19.604726+00:00",
+      "came_from": null,
+      "compared": [],
+      "similarities": {},
+      "posterior": {
+        "new": 1.0
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R02",
+      "view_id": "V0002",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+      "at": "2026-12-10T11:06:29.208333+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T104219Z-f7b34cdd",
+        "at": "2026-12-10T10:43:33.994481+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 6.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [],
+          "similarity": 0.7608171207976892
+        }
+      ],
+      "similarities": {
+        "P01": 0.7608
+      },
+      "posterior": {
+        "P01": 0.6667,
+        "new": 0.3333
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R03",
+      "view_id": "V0003",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+      "at": "2026-12-10T11:07:44.811651+00:00",
+      "came_from": null,
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": -2.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [],
+          "similarity": 0.8907628037941674
+        }
+      ],
+      "similarities": {
+        "P01": 0.8908
+      },
+      "posterior": {
+        "P01": 0.7442,
+        "new": 0.2558
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R04",
+      "view_id": "V0004",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+      "at": "2026-12-10T11:08:42.565853+00:00",
+      "came_from": null,
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": -8.4,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [],
+          "similarity": 0.9031335187031239
+        }
+      ],
+      "similarities": {
+        "P01": 0.9031
+      },
+      "posterior": {
+        "P01": 0.9405,
+        "new": 0.0595
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R05",
+      "view_id": "V0005",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+      "at": "2026-12-10T11:10:13.307493+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+        "at": "2026-12-10T11:08:52.141798+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 1.2,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": null
+            }
+          ],
+          "similarity": 0.9222846634668909
+        }
+      ],
+      "similarities": {
+        "P01": 0.9223
+      },
+      "posterior": {
+        "P01": 0.9922,
+        "new": 0.0078
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R06",
+      "view_id": "V0006",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+      "at": "2026-12-10T11:11:53.448447+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+        "at": "2026-12-10T11:10:25.101621+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 0.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": null
+            },
+            {
+              "option_index": 1,
+              "place_option_id": null
+            },
+            {
+              "option_index": 2,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": null
+            },
+            {
+              "object_index": 1,
+              "place_object_id": null
+            }
+          ],
+          "similarity": 0.9105135175742353
+        }
+      ],
+      "similarities": {
+        "P01": 0.9105
+      },
+      "posterior": {
+        "P01": 0.9989,
+        "new": 0.0011
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R07",
+      "view_id": "V0007",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "at": "2026-12-10T11:14:47.716646+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o3",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+        "at": "2026-12-10T11:12:08.369068+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 0.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [],
+          "similarity": 0.8893045143438394
+        }
+      ],
+      "similarities": {
+        "P01": 0.8893
+      },
+      "posterior": {
+        "P01": 0.9988,
+        "new": 0.0012
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R08",
+      "view_id": "V0008",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "at": "2026-12-10T11:16:10.377741+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "at": "2026-12-10T11:14:55.083957+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 5.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o2"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [],
+          "similarity": 0.8952989473660304
+        }
+      ],
+      "similarities": {
+        "P01": 0.8953
+      },
+      "posterior": {
+        "P01": 0.9999,
+        "new": 0.0001
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R09",
+      "view_id": "V0009",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "at": "2026-12-10T11:19:44.710256+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "at": "2026-12-10T11:16:18.104631+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": -7.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            }
+          ],
+          "similarity": 0.9223871234791239
+        }
+      ],
+      "similarities": {
+        "P01": 0.9224
+      },
+      "posterior": {
+        "P01": 0.9997,
+        "new": 0.0003
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R10",
+      "view_id": "V0010",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "at": "2026-12-10T11:21:07.064255+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "at": "2026-12-10T11:19:54.385162+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": -1.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f26",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f27",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f28",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            },
+            {
+              "object_index": 1,
+              "place_object_id": "O06"
+            }
+          ],
+          "similarity": 0.9061651067395523
+        }
+      ],
+      "similarities": {
+        "P01": 0.9062
+      },
+      "posterior": {
+        "P01": 0.9999,
+        "new": 0.0001
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R11",
+      "view_id": "V0011",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T112703Z-eaef9c76",
+      "at": "2026-12-10T11:29:37.657139+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "at": "2026-12-10T11:21:17.322567+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 4.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f26",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f27",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f28",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f29",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f30",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f31",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            }
+          ],
+          "similarity": 0.9090659001633212
+        }
+      ],
+      "similarities": {
+        "P01": 0.9091
+      },
+      "posterior": {
+        "P01": 1.0,
+        "new": 0.0
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R12",
+      "view_id": "V0012",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+      "at": "2026-12-10T11:36:37.487408+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T112703Z-eaef9c76",
+        "at": "2026-12-10T11:29:46.317134+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 0.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f26",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f27",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f28",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f29",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f30",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f31",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f32",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f33",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f34",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            }
+          ],
+          "similarity": 0.9266959965974045
+        }
+      ],
+      "similarities": {
+        "P01": 0.9267
+      },
+      "posterior": {
+        "P01": 1.0,
+        "new": 0.0
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R13",
+      "view_id": "V0013",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+      "at": "2026-12-10T11:38:02.264386+00:00",
+      "came_from": {
+        "place_id": "P01",
+        "option_id": "P01.o1",
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+        "at": "2026-12-10T11:36:44.955432+00:00"
+      },
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": -3.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f26",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f27",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f28",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f29",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f30",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f31",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f32",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f33",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f34",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f35",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f36",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f37",
+              "verdict": "match"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o2"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o1"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            }
+          ],
+          "similarity": 0.9384019139781137
+        }
+      ],
+      "similarities": {
+        "P01": 0.9384
+      },
+      "posterior": {
+        "P01": 1.0,
+        "new": 0.0
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    },
+    {
+      "recognition_id": "R14",
+      "view_id": "V0014",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+      "at": "2026-12-10T11:38:53.868075+00:00",
+      "came_from": null,
+      "compared": [
+        {
+          "place_id": "P01",
+          "verdict": "same",
+          "offset_deg": 45.0,
+          "features": [
+            {
+              "feature_id": "P01.f1",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f2",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f3",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f4",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f5",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f6",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f7",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f8",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f9",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f10",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f11",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f12",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f13",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f14",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f15",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f16",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f17",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f18",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f19",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f20",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f21",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f22",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f23",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f24",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f25",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f26",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f27",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f28",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f29",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f30",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f31",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f32",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f33",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f34",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f35",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f36",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f37",
+              "verdict": "not_visible"
+            },
+            {
+              "feature_id": "P01.f38",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f39",
+              "verdict": "match"
+            },
+            {
+              "feature_id": "P01.f40",
+              "verdict": "not_visible"
+            }
+          ],
+          "options": [
+            {
+              "option_index": 0,
+              "place_option_id": "P01.o1"
+            },
+            {
+              "option_index": 1,
+              "place_option_id": "P01.o2"
+            }
+          ],
+          "objects": [
+            {
+              "object_index": 0,
+              "place_object_id": "O04"
+            }
+          ],
+          "similarity": 0.9155941938332491
+        }
+      ],
+      "similarities": {
+        "P01": 0.9156
+      },
+      "posterior": {
+        "P01": 1.0,
+        "new": 0.0
+      },
+      "assigned": "P01",
+      "confident": true,
+      "merged": null
+    }
+  ],
+  "changes": [],
+  "contradictions": [],
+  "pending": {
+    "place_id": "P01",
+    "option_id": "P01.o1",
+    "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+    "at": "2026-12-10T11:39:02.982805+00:00"
+  }
+}

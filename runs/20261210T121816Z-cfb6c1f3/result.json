@@ -1,0 +1,239 @@
+{
+  "status": "blocked",
+  "detail": "The robot is still at the starting position, and the cube at B remains unfetched. The host rejected homing before any motion because the elbow was outside its calibrated range. Pickup requires operator-assisted arm recovery and a fresh observation confirming valid calibration and Cartesian motion.",
+  "robot_id": "kiwi-01",
+  "task": "Without bumping into any walls, fetch the cube from place B and bring it back to where you started.",
+  "steps": 7,
+  "action_attempts": 0,
+  "observations": 2,
+  "elapsed_s": 117.531,
+  "completion_claim": null,
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": null,
+  "automatic_resume": false,
+  "run_dir": "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+  "loop": "plan-act",
+  "attempts": [
+    {
+      "attempt": 1,
+      "plan": [
+        {
+          "step": "Request standard home once with the base stationary.",
+          "skill": "home",
+          "success_check": "The arm is compact, calibration is valid, and the host reports Cartesian motion executable."
+        },
+        {
+          "step": "Scan from the current heading and match the two foreground support feet and the far seam to P01. Preserve this view for the return.",
+          "skill": "scan_place",
+          "success_check": "P01 is recognized and the starting view provides both near and far alignment references."
+        },
+        {
+          "step": "Advance along the clear aisle center in short steps. From a clear viewpoint before the crosswise wall, scan diagonally into the right alcove. Confirm the B marker and its cube, then record the outbound path. If close returns are in the front blind zone, stop and inspect with the wrist camera.",
+          "skill": "traverse",
+          "success_check": "The marker and cube are visible in the right alcove, and the outbound path has clear room around panel feet and corners."
+        },
+        {
+          "step": "Keep the oblique view while moving past the projecting foot on visibly clear carpet. Center the cube only once the partition edge clears the base path. Use smaller adjustments as the cube nears the calibrated floor region.",
+          "skill": "drive",
+          "success_check": "The whole cube is visible near the center of the grasp region, with clearance for the base and arm."
+        },
+        {
+          "step": "With the arm compact, locate the floor cube from a tight box in the current front view. If staging needs adjustment, drive only through visible clearance and locate again after the move.",
+          "skill": "locate",
+          "success_check": "A fresh locate reports a calibrated, reachable grasp point with forward reach to spare, aiming near x 0.275 m when clearance allows."
+        },
+        {
+          "step": "Open the jaws, hover over the fresh locate, and stage the descent from that point. Use the wrist view at grasp height to adjust alignment so the cube sits between both pads.",
+          "skill": "move_to",
+          "success_check": "The wrist image shows both pads overlapping the cube beyond their tips, with a clear lift path."
+        },
+        {
+          "step": "Close the jaws and let them settle while checking the wrist view.",
+          "skill": "gripper",
+          "success_check": "The cube is visibly seated between both pads and the gripper remains above the held-object threshold."
+        },
+        {
+          "step": "Make a short monitored lift, verify the cube clears the carpet, then retract to a compact carry pose. On a monitor stop, locate the dropped cube visually and restage from a closer clear stance with a fresh locate.",
+          "skill": "move_to",
+          "success_check": "The wrist image confirms the cube stays seated through the lift and retraction."
+        },
+        {
+          "step": "Retrace the surveyed outbound path in short segments with fresh clearance checks and resurvey at junctions. Use reverse steps only where the just-traveled corridor remains verified clear. Match the near feet and far seam as P01 comes into view.",
+          "skill": "traverse",
+          "success_check": "The robot reaches P01 with no observed wall contact and the starting landmarks align in the front view."
+        },
+        {
+          "step": "With the base stopped, compare the near feet and far seam against the starting view and inspect the wrist image.",
+          "skill": "observe",
+          "success_check": "The front image matches the starting position and the wrist image confirms the cube from B is still held."
+        }
+      ],
+      "actions": [
+        {
+          "tool": "home",
+          "args": {},
+          "status": "failed",
+          "error": "home: IK not executable ['calibration_invalid', 'runtime_seed_out_of_range']",
+          "skills_applied": [],
+          "result": {
+            "arm_xyz_m": [
+              0.1041334979937539,
+              0.0036771218107761,
+              -0.025383334273849645
+            ],
+            "failed_step": "home"
+          },
+          "why": "The elbow is outside its calibrated range. Request standard home once under the host’s motion checks while the base stays stationary.",
+          "expected": "The arm reaches its compact home pose and the host confirms valid calibration and Cartesian motion available.",
+          "diagnosis": "planning"
+        }
+      ],
+      "hypothesis_tested": null,
+      "hypothesis_change": "F001 already supports deeper pad seating from a closer stance. The plan applies that result, and there is no untested episode hypothesis.",
+      "verdict": "failed",
+      "reason": "The host rejected homing before any motion because the elbow is outside its calibrated range. The available skills cannot recover the elbow, so the cube remains unfetched. Arm calibration and Cartesian motion must be restored before the fetch can proceed.",
+      "lesson": "Home uses the same calibration and joint-range checks as other Cartesian arm skills. This fault requires recovery outside the available skills.",
+      "failed_approach": "Requested standard home with the base stationary. The host rejected the move because the current elbow position was outside the calibrated range.",
+      "same_as_ledger": null,
+      "review": {
+        "id": "H1",
+        "status": "untested",
+        "attempt": 1,
+        "inspection": {
+          "verdict": "ok",
+          "finding": "The out-of-range elbow was identified from joint telemetry before homing. The attempt ended before any navigation or grasp decisions.",
+          "fix": "Use fresh joint telemetry and the host’s Cartesian readiness flag before requesting home."
+        },
+        "execution": {
+          "verdict": "ok",
+          "finding": "The host rejected home before motion. The measured arm pose stayed unchanged, the gripper was closed and empty, and there was no grip-monitor stop.",
+          "fix": "Confirm valid calibration and Cartesian readiness after arm recovery, then check the measured pose after homing."
+        },
+        "planning": {
+          "verdict": "error",
+          "finding": "The plan used home as a recovery step even though it requires a valid starting joint state. The host had already flagged that state as invalid.",
+          "fix": "Make operator-assisted arm recovery a prerequisite for homing and keep the base parked until the host confirms readiness."
+        },
+        "failed_step_index": 0,
+        "failure_type": "robot_fault",
+        "hypothesis": "The elbow encoder was outside its calibrated range, so the host rejected the current joint pose as the starting point for home before sending a motion command.",
+        "evidence": "The elbow encoder read 3134 against a calibrated maximum of 3094. The first and only skill call was rejected with calibration_invalid and runtime_seed_out_of_range. The arm pose stayed unchanged, and no pick occurred.",
+        "next_try": "Have the operator restore the elbow to a valid calibrated state using the robot’s supported recovery procedure. Request home only after a fresh observation confirms Cartesian motion is executable.",
+        "prediction": "If the out-of-range elbow was the blocker, both reason codes should clear after recovery and home should reach the compact pose with the base stationary.",
+        "approach": "Requested standard home with the base stationary while the elbow was outside its calibrated range. The host rejected the call before motion.",
+        "same_as_ledger": null,
+        "confidence": "high",
+        "aspects_in_error": [
+          "planning"
+        ],
+        "failure_level": "planning",
+        "failed_step": {
+          "index": 0,
+          "tool": "home",
+          "phase": "home"
+        },
+        "host_type_hint": "out_of_reach",
+        "agrees_with_host": false,
+        "host_notes": [],
+        "host_facts": {
+          "calls": 1,
+          "first_failed_call": {
+            "index": 0,
+            "tool": "home",
+            "error": "home: IK not executable ['calibration_invalid', 'runtime_seed_out_of_range']",
+            "signature": "ik_not_executable",
+            "failed_step": "home",
+            "monitor_stop": null
+          },
+          "objects_moved_without_base_motion": [],
+          "picks": [],
+          "gripper_now_percent": 26.547,
+          "gripper_state": "closed_empty",
+          "arm_xyz_now_m": [
+            0.1041334979937539,
+            0.0036771218107761,
+            -0.025383334273849645
+          ]
+        },
+        "after_stop": false,
+        "tests": []
+      }
+    }
+  ],
+  "located_objects": {},
+  "memory": {
+    "verification": {
+      "verify_confirmed": false,
+      "executed_skills": false,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 26.547,
+      "passed": false
+    },
+    "hypotheses": [
+      {
+        "id": "H1",
+        "status": "untested",
+        "failure_type": "robot_fault",
+        "hypothesis": "The elbow encoder was outside its calibrated range, so the host rejected the current joint pose as the starting point for home before sending a motion command."
+      }
+    ],
+    "reflection": {
+      "title": "Out-of-range elbow blocked homing before departure",
+      "file": "runs/memory/reflections-kiwi-01.md"
+    },
+    "ledger": {
+      "recorded": [
+        [
+          "F005",
+          "blocked"
+        ]
+      ],
+      "resolved": []
+    },
+    "reuse": {
+      "S002": "failed_reuse",
+      "S003": "failed_reuse",
+      "S005": "failed_reuse",
+      "S006": "failed_reuse",
+      "S007": "failed_reuse"
+    },
+    "library": {
+      "skipped": "episode success not verified",
+      "verification": {
+        "verify_confirmed": false,
+        "executed_skills": false,
+        "no_unresolved_motion_failure": true,
+        "expected_gripper_state": null,
+        "gripper_percent": 26.547,
+        "passed": false
+      }
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.768,
+        "spread": 0.17,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    },
+    "places": {
+      "places": 1,
+      "transitions": 0,
+      "frontier": 4,
+      "contradictions": 0
+    }
+  }
+}

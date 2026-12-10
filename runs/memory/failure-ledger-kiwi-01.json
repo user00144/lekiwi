@@ -1,7 +1,7 @@
 {
   "version": 1,
   "robot_id": "kiwi-01",
-  "next_id": 4,
+  "next_id": 7,
   "records": [
     {
       "id": "F001",
@@ -249,6 +249,215 @@
       "failed_step": null,
       "in_motion_stop": null,
       "resolved_by": "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849"
+    },
+    {
+      "id": "F004",
+      "task": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",
+      "labels": [
+        "cube"
+      ],
+      "approach": "traverse>drive>traverse>drive>locate (last arm target [0.16, 0.0, 0.08])",
+      "tail": "traverse>drive>traverse>drive>locate",
+      "target": [
+        0.16,
+        0.0,
+        0.08
+      ],
+      "level": "task",
+      "tool": null,
+      "signature": "goal_not_achieved",
+      "failures": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+          "attempt": 1,
+          "at": "2026-12-10T11:43:10.881051+00:00",
+          "reason": "budget_steps",
+          "approach": null
+        }
+      ],
+      "status": "resolved",
+      "created_at": "2026-12-10T11:43:10.881085+00:00",
+      "snippet": [
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=33.0 deg/s, 800 ms)",
+        "drive(x=0.06 m/s, y=-0.09 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.065 m/s, y=-0.08 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=0.075 m/s, y=-0.065 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=0.085 m/s, y=-0.03 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=30.0 deg/s, 950 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-30.0 deg/s, 950 ms)",
+        "locate('cube') -> xyz [0.6863, 0.3177, -0.0901], reachable=False"
+      ],
+      "failed_step": null,
+      "in_motion_stop": null,
+      "resolved_by": "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
+    },
+    {
+      "id": "F005",
+      "task": "Without bumping into any walls, fetch the cube from place B and bring it back to where you started.",
+      "labels": [],
+      "approach": "Requested standard home with the base stationary while the elbow was outside its calibrated range. The host rejected the call before motion.",
+      "tail": "home",
+      "target": null,
+      "level": "skill",
+      "tool": "home",
+      "signature": "ik_not_executable",
+      "failures": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+          "attempt": 1,
+          "at": "2026-12-10T12:20:13.965725+00:00",
+          "reason": "The host rejected homing before any motion because the elbow is outside its calibrated range. The available skills cannot recover the elbow, so the cube remains unfetched. Arm calibration and Cartesian motion must be restored before the fetch can proceed.",
+          "approach": "Requested standard home with the base stationary while the elbow was outside its calibrated range. The host rejected the call before motion.",
+          "review": {
+            "failure_type": "robot_fault",
+            "aspects_in_error": [
+              "planning"
+            ],
+            "inspection": {
+              "verdict": "ok",
+              "finding": "The out-of-range elbow was identified from joint telemetry before homing. The attempt ended before any navigation or grasp decisions.",
+              "fix": "Use fresh joint telemetry and the host’s Cartesian readiness flag before requesting home."
+            },
+            "execution": {
+              "verdict": "ok",
+              "finding": "The host rejected home before motion. The measured arm pose stayed unchanged, the gripper was closed and empty, and there was no grip-monitor stop.",
+              "fix": "Confirm valid calibration and Cartesian readiness after arm recovery, then check the measured pose after homing."
+            },
+            "planning": {
+              "verdict": "error",
+              "finding": "The plan used home as a recovery step even though it requires a valid starting joint state. The host had already flagged that state as invalid.",
+              "fix": "Make operator-assisted arm recovery a prerequisite for homing and keep the base parked until the host confirms readiness."
+            },
+            "failed_step": {
+              "index": 0,
+              "tool": "home",
+              "phase": "home"
+            },
+            "hypothesis": "The elbow encoder was outside its calibrated range, so the host rejected the current joint pose as the starting point for home before sending a motion command.",
+            "evidence": "The elbow encoder read 3134 against a calibrated maximum of 3094. The first and only skill call was rejected with calibration_invalid and runtime_seed_out_of_range. The arm pose stayed unchanged, and no pick occurred.",
+            "next_try": "Have the operator restore the elbow to a valid calibrated state using the robot’s supported recovery procedure. Request home only after a fresh observation confirms Cartesian motion is executable.",
+            "prediction": "If the out-of-range elbow was the blocker, both reason codes should clear after recovery and home should reach the compact pose with the base stationary.",
+            "confidence": "high",
+            "agrees_with_host": false,
+            "host_type_hint": "out_of_reach"
+          }
+        }
+      ],
+      "status": "blocked",
+      "created_at": "2026-12-10T12:20:13.965747+00:00",
+      "snippet": [
+        "home()  # failed: home: IK not executable ['calibration_invalid', 'runtime_seed_out_of_range']"
+      ],
+      "failed_step": "home",
+      "in_motion_stop": null,
+      "failure_type": "robot_fault",
+      "hypothesis": "The elbow encoder was outside its calibrated range, so the host rejected the current joint pose as the starting point for home before sending a motion command.",
+      "next_try": "Have the operator restore the elbow to a valid calibrated state using the robot’s supported recovery procedure. Request home only after a fresh observation confirms Cartesian motion is executable.",
+      "prediction": "If the out-of-range elbow was the blocker, both reason codes should clear after recovery and home should reach the compact pose with the base stationary.",
+      "aspects_in_error": [
+        "planning"
+      ],
+      "hypothesis_status": "not_supported",
+      "hypothesis_tests": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62",
+          "attempt": 1,
+          "result": "not_supported",
+          "change": "Request home with the base parked after confirming valid calibration and executable Cartesian motion. The elbow now reads 89.36°, within the 94.46° upper limit.",
+          "at": "2026-12-10T12:37:08.470292+00:00"
+        }
+      ]
+    },
+    {
+      "id": "F006",
+      "task": "Without bumping into any walls, fetch the cube from place B and bring it back to where you started.",
+      "labels": [
+        "cube"
+      ],
+      "approach": "Staged a floor grasp at B. The initial tip contact failed to hold, and the arm servo board went offline after a closer regrasp and before pickup could be verified.",
+      "tail": "home>drive>locate>move_to>gripper",
+      "target": [
+        0.3,
+        0.0,
+        -0.06
+      ],
+      "level": "skill",
+      "tool": "move_to",
+      "signature": "object_slipped",
+      "failures": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62",
+          "attempt": 1,
+          "at": "2026-12-10T12:37:52.404077+00:00",
+          "reason": "The robot is parked at B with the cube still on the carpet. The gripper servo reported a device error after closure, and a fresh observation detected no arm servo board. The host cannot execute a monitored lift or stow the arm until the connection is restored.",
+          "approach": "Staged a floor grasp at B. The initial tip contact failed to hold, and the arm servo board went offline after a closer regrasp and before pickup could be verified.",
+          "review": {
+            "failure_type": "grasp_missed",
+            "aspects_in_error": [
+              "inspection",
+              "execution",
+              "planning"
+            ],
+            "inspection": {
+              "verdict": "error",
+              "finding": "At step 24, I took the cube being between the open jaws as sufficient alignment. The wrist view still showed contact limited to the pad tips.",
+              "fix": "Before closing, use the wrist view to confirm that both pad faces overlap the cube along its depth."
+            },
+            "execution": {
+              "verdict": "error",
+              "finding": "The first closure failed to establish a stable hold. At step 44, the monitor stopped the test lift at 6% when the gripper read 26.547%. After the deeper regrasp, the gripper reported device error 32 and the host detected zero arm servo boards.",
+              "fix": "Restore arm-board communication and confirm live joint and gripper readings before commanding another arm motion."
+            },
+            "planning": {
+              "verdict": "error",
+              "finding": "The plan called for checking the settled grip, but step 44 proceeded on the immediate post-close reading, which was barely above the monitor threshold.",
+              "fix": "Make a fresh stationary grip check a prerequisite for the test lift. Keep the base parked until the cube is visibly off the carpet and the arm is stowed."
+            },
+            "failed_step": {
+              "index": 24,
+              "tool": "gripper",
+              "phase": null
+            },
+            "hypothesis": "The first closure caught the cube near the ends of the pads. That shallow contact let the jaws settle toward their empty closure. The closer stance improved pad overlap, but the arm-board fault prevented a lift that could confirm the new grasp.",
+            "evidence": "The first post-close wrist view showed the cube at the tips, and the settled reading fell below 27%. Step 44 was the first host-reported failed call. At step 52 both pads visibly contacted the cube and the gripper initially read 30.322%. The final front frame still shows the cube on the carpet at B, with arm telemetry unavailable.",
+            "next_try": "Once arm telemetry is restored, use the closer stance and close only when the fresh wrist view shows both pad faces overlapping the cube. Check the settled grip before a short monitored lift.",
+            "prediction": "With deeper pad contact, the settled opening stays above 27% and the front view shows the cube rising clear of the carpet with the jaws.",
+            "confidence": "medium",
+            "agrees_with_host": false,
+            "host_type_hint": "grip_lost"
+          }
+        }
+      ],
+      "status": "tried",
+      "created_at": "2026-12-10T12:37:52.404107+00:00",
+      "snippet": [
+        "gripper(54.6%)",
+        "move_to([0.279, 0.001, -0.041], approach='grasp')",
+        "home()",
+        "drive(x=0.09 m/s, y=0.0 m/s, theta=0.0 deg/s, 310 ms)",
+        "locate('cube') -> xyz [0.2691, 0.0046, -0.0901], reachable=True",
+        "move_to([0.2691, 0.0046, -0.039], approach='grasp')",
+        "move_to([0.297, 0.005, -0.067], approach='grasp')",
+        "gripper(26.0%)"
+      ],
+      "failed_step": "move_to",
+      "in_motion_stop": {
+        "condition": "gripper_below_min",
+        "progress_fraction": 0.06,
+        "elapsed_s": 0.102,
+        "gripper_percent": 26.547,
+        "gripper_min_percent": 27.0
+      },
+      "failure_type": "grasp_missed",
+      "hypothesis": "The first closure caught the cube near the ends of the pads. That shallow contact let the jaws settle toward their empty closure. The closer stance improved pad overlap, but the arm-board fault prevented a lift that could confirm the new grasp.",
+      "next_try": "Once arm telemetry is restored, use the closer stance and close only when the fresh wrist view shows both pad faces overlapping the cube. Check the settled grip before a short monitored lift.",
+      "prediction": "With deeper pad contact, the settled opening stays above 27% and the front view shows the cube rising clear of the carpet with the jaws.",
+      "aspects_in_error": [
+        "inspection",
+        "execution",
+        "planning"
+      ],
+      "hypothesis_status": "untested"
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "status": "observation_invalid",
+  "detail": "Fresh usable camera/state observations are required",
+  "robot_id": "kiwi-01",
+  "task": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",
+  "steps": 25,
+  "action_attempts": 16,
+  "observations": 24,
+  "elapsed_s": 218.245,
+  "completion_claim": null,
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": null,
+  "automatic_resume": false,
+  "run_dir": "/home/irslab/Documents/dev/lekiwi/runs/20261210T120810Z-aff79937",
+  "loop": "plan-act",
+  "attempts": [],
+  "located_objects": {},
+  "memory": {
+    "verification": {
+      "verify_confirmed": false,
+      "executed_skills": false,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 26.485,
+      "passed": false
+    },
+    "hypotheses": [],
+    "ledger": {
+      "recorded": [],
+      "resolved": []
+    },
+    "reuse": {},
+    "library": {
+      "skipped": "episode success not verified",
+      "verification": {
+        "verify_confirmed": false,
+        "executed_skills": false,
+        "no_unresolved_motion_failure": true,
+        "expected_gripper_state": null,
+        "gripper_percent": 26.485,
+        "passed": false
+      }
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.768,
+        "spread": 0.17,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    },
+    "places": {
+      "places": 1,
+      "transitions": 0,
+      "frontier": 4,
+      "contradictions": 0
+    }
+  }
+}

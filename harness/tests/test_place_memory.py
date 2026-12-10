@@ -109,17 +109,66 @@ class PlaceMemoryTest(unittest.TestCase):
         memory = PlaceMemory(self.dir, 'kiwi')
         self.explore_two_places(memory)
         duplicate = memory.add_view(view('bright open area, plant seen from the other side', [(0, 'x', False)]))
-        made = memory.recognize(duplicate, [verdict('P01', 'different'), verdict('P02', 'different')], None)
+        made = memory.recognize(duplicate, [verdict('P01', 'different'), verdict('P02', 'different')], None, run='r2')
         self.assertEqual(made['place_id'], 'P03')
         again = memory.add_view(view('bright open area with the tall plant', [(0, 'x', False)]))
-        result = memory.recognize(again, [verdict('P01', 'same', offset=0), verdict('P03', 'same', offset=90)], None)
+        result = memory.recognize(again, [verdict('P01', 'same', offset=0), verdict('P03', 'same', offset=90)], None,
+                                  run='r3')
         self.assertEqual(result['merged'], 'P03', result)
         self.assertNotIn('P03', memory.places)
         self.assertEqual(memory.resolve('P03'), 'P01')
         self.assertIn(duplicate['view_id'], memory.places['P01']['views'])
         self.assertEqual(memory.changes[-1]['offset_deg'], -90.0)
-        # The earlier "different" verdict on P01 for the duplicate view is now counted as a wrong verdict.
+        # The earlier "different" verdict on P01 for the duplicate view (another episode, so an independent
+        # approach) is now counted as a wrong verdict.
         self.assertGreater(memory.calibration['verdict']['same']['different'], 1.0)
+
+    def test_arriving_back_at_the_departure_place_is_progress_not_a_route(self):
+        memory = PlaceMemory(self.dir, 'kiwi')
+        memory.recognize(memory.add_view(view('aisle', [(0, 'ahead', False), (180, 'behind', False)])), [], None)
+        for step in range(3):
+            memory.depart('P01', 'P01.o1')
+            again = memory.add_view(view('same aisle a bit further', [(0, 'ahead', False), (180, 'came', True)]))
+            memory.recognize(again, [verdict('P01', 'same', options=[(0, 'P01.o1')])], memory.pending)
+            self.assertIsNone(memory.arrive(again, 'P01', {'moves': 3, 'commanded_m': 0.2}))
+        self.assertEqual(memory.transitions, {}, 'no route from a place back to itself')
+        option = memory.option('P01', 'P01.o1')
+        self.assertEqual(option['status'], 'proposed', 'it has not led anywhere new: still to explore')
+        row = memory.graph_view()['P01']['options'][0]
+        self.assertEqual((row['progress_m'], row['progress_tries']), (0.6, 3))
+        self.assertIn('P01.o1', [f['option_id'] for f in memory.frontier()])
+
+    def test_older_self_loop_routes_are_reinterpreted_on_load(self):
+        memory = PlaceMemory(self.dir, 'kiwi')
+        memory.recognize(memory.add_view(view('aisle', [(0, 'ahead', False), (180, 'behind', False)])), [], None)
+        # an old-format graph: P01.o1 -> P01 counted as a route, plus a way back inferred from it
+        memory.option('P01', 'P01.o1')['status'] = 'traversed'
+        memory.option('P01', 'P01.o2')['status'] = 'inferred'
+        memory.transitions = {
+            'T01': {'transition_id': 'T01', 'from_place': 'P01', 'option_id': 'P01.o1', 'destinations': {'P01': 2},
+                    'traversals': [{'arrived': 'P01', 'arrival_view': 'V0002', 'commanded_m': 0.2},
+                                   {'arrived': 'P01', 'arrival_view': 'V0003', 'commanded_m': 0.1}]},
+            'T02': {'transition_id': 'T02', 'from_place': 'P01', 'option_id': 'P01.o2', 'destinations': {'P01': 0},
+                    'traversals': [], 'hypothesis': True, 'inferred_from': 'T01'}}
+        memory.save()
+        reloaded = PlaceMemory(self.dir, 'kiwi')
+        self.assertEqual(reloaded.transitions, {})
+        self.assertEqual(reloaded.option('P01', 'P01.o1')['status'], 'proposed')
+        self.assertEqual(reloaded.option('P01', 'P01.o2')['status'], 'proposed')
+        self.assertEqual(reloaded.graph_view()['P01']['options'][0]['progress_m'], 0.3)
+        self.assertEqual(reloaded.changes[-1]['kind'], 'reinterpret')
+        self.assertEqual(len(reloaded.views), 1, 'raw views are untouched')
+
+    def test_a_verdict_never_confirms_itself(self):
+        memory = PlaceMemory(self.dir, 'kiwi')
+        memory.recognize(memory.add_view(view('aisle', [(0, 'ahead', False)])), [], None, run='r1')
+        for _ in range(5):  # same episode, same approach: no independent evidence
+            memory.recognize(memory.add_view(view('aisle again', [(0, 'ahead', False)])),
+                             [verdict('P01', 'same')], None, run='r1')
+        self.assertEqual(memory.calibration['verdict']['same'], {'same': 4.0, 'unsure': 1.0, 'different': 1.0})
+        memory.recognize(memory.add_view(view('aisle, next day', [(0, 'ahead', False)])),
+                         [verdict('P01', 'same')], None, run='r2')  # another episode: corroborates all of them
+        self.assertGreater(memory.calibration['verdict']['same']['same'], 4.0)
 
     def test_blocked_option(self):
         memory = PlaceMemory(self.dir, 'kiwi')
@@ -252,7 +301,8 @@ class ScriptedPlaceModel:
             return model.model_validate({'robot_id': rid, 'description': f'the {here} place',
                                          'headings': [{'index': 0, 'description': here}],
                                          'features': [{'feature': f'{here} feature', 'heading_index': 0}],
-                                         'options': options, 'objects': []})
+                                         'options': options, 'objects': [],
+                                         'task_refs': list(getattr(self, 'task_refs', []))})
         if kind == 'retrieve':
             self.radar_seen = context['current']['headings'][0]['radar']
             return model.model_validate({'robot_id': rid, 'place_ids': [row['place_id'] for row in context['catalog']],
@@ -327,6 +377,19 @@ class PlaceSkillsTest(unittest.IsolatedAsyncioTestCase):
             self.assertLess(abs(result['residual_deg']), 0.1)
             self.assertEqual(len(runner.sent), 4, 'sent once as runtime-sized chunks; no correction loop')
 
+    async def test_departure_from_another_run_is_not_carried_over(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = FakeRunner()
+            memory = PlaceMemory(tmp, 'kiwi')
+            memory.recognize(memory.add_view(view('start', [(0, 'ahead', False)])), [], None)
+            memory.depart('P01', 'P01.o1', run='/runs/an-earlier-run')
+            plan = ScriptedPlaceModel(runner, memory)
+            result = await PlaceSkills(plan, memory).scan_place([0])
+            retrieve = next(context for kind, context, _ in plan.turns if kind == 'retrieve')
+            self.assertIsNone(retrieve['came_from'], 'the robot may have been moved between runs')
+            self.assertFalse(result['still_at_departure'])
+            self.assertIsNone(memory.pending)
+
     async def test_turn_to_needs_localisation(self):
         with tempfile.TemporaryDirectory() as tmp:
             runner = FakeRunner()
@@ -335,6 +398,109 @@ class PlaceSkillsTest(unittest.IsolatedAsyncioTestCase):
             result = await skills.turn_to('P01', 'P01.o1')
             self.assertEqual(result['status'], 'failed')
             self.assertEqual(runner.sent, [])
+
+
+class MotionRecordingTest(unittest.IsolatedAsyncioTestCase):
+    """A: every base motion after a survey becomes the route to the next surveyed place. B: task names."""
+
+    async def asyncSetUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.runner = FakeRunner()
+        self.memory = PlaceMemory(self.tmp.name, 'kiwi')
+        self.plan = ScriptedPlaceModel(self.runner, self.memory)
+        self.skills = PlaceSkills(self.plan, self.memory)
+
+    async def asyncTearDown(self):
+        self.tmp.cleanup()
+
+    async def drive(self, x=0.0, y=0.0, theta=0.0, duration_ms=1000):
+        """What PlanActRunner.perform does for the drive tool."""
+        command = {'action': 'move', 'x': x, 'y': y, 'theta': theta, 'duration_ms': duration_ms,
+                   'joints': None, 'cartesian': None}
+        await self.plan.skills.send(command, 'drive')
+        self.skills.record_motion(command, 'drive', track_heading=True)
+
+    async def test_drive_route_is_remembered_and_replayed(self):
+        await self.skills.scan_place([0, 180])
+        await self.drive(theta=30.0)            # look around a bit
+        await self.drive(x=0.1)                 # then move with plain drive commands
+        await self.drive(x=0.1, y=0.02)
+        self.assertIsNone(self.skills.location(), 'translated: must survey to know where it is')
+        self.plan.trips += 1                    # the scripted world: now somewhere else
+        arrived = await self.skills.scan_place([0, 180])
+        self.assertEqual(arrived['place_id'], 'P02')
+        route = self.memory.transitions[arrived['transition_id']]
+        self.assertIsNone(route['option_id'], 'a free-motion route, not through a proposed option')
+        motions = route['traversals'][-1]['motions']
+        self.assertEqual([(m['x'], m['y'], m['theta'], m['source']) for m in motions],
+                         [(0.0, 0.0, 30.0, 'drive'), (0.1, 0.0, 0.0, 'drive'), (0.1, 0.02, 0.0, 'drive')])
+        self.assertEqual(route['traversals'][-1]['departure_bearing_deg'], 180.0, 'facing the last surveyed heading')
+        self.assertIn('free motion (3 commands)', ' '.join(self.memory.summary()['routes']))
+        # back at the start, goto_place repeats exactly what was experienced
+        self.plan.trips += 1
+        await self.skills.scan_place([0])
+        self.assertEqual(self.skills.location()['place_id'], 'P01')
+        self.runner.sent.clear()
+        self.plan.trips += 1                    # replay leads to the far place again
+        result = await self.skills.goto_place([route['transition_id']], [0], {'x': 0.1, 'y': 0, 'theta': 0,
+                                                                              'duration_ms': 500})
+        self.assertEqual(result['status'], 'ok', result)
+        replayed = [(c['x'], c['y'], c['theta']) for label, c in self.runner.sent if label == 'replay']
+        self.assertEqual(replayed, [(0.0, 0.0, 30.0), (0.1, 0.0, 0.0), (0.1, 0.02, 0.0)])
+
+    async def test_backing_up_puts_the_way_back_ahead(self):
+        await self.skills.scan_place([0])
+        await self.drive(x=-0.1)
+        self.plan.trips += 1
+        await self.skills.scan_place([0, 180])
+        describe = [context for kind, context, _ in self.plan.turns if kind == 'describe'][-1]
+        self.assertEqual(describe['came_from_rel_deg'], 0.0, 'reversed away from it, so it lies straight ahead')
+
+    async def test_turns_before_turn_to_join_the_same_departure(self):
+        await self.skills.scan_place([0, 180])
+        await self.drive(theta=20.0)
+        await self.skills.turn_to('P01', 'P01.o1')
+        pending = self.memory.pending
+        self.assertEqual(pending['option_id'], 'P01.o1')
+        self.assertEqual([m['source'] for m in pending['motions']][0], 'drive')
+        self.assertIn('turn', [m['source'] for m in pending['motions']])
+        self.assertEqual(self.memory.summary()['pending_departure']['motions_since_survey'], len(pending['motions']))
+
+    async def test_survey_turns_are_not_travel(self):
+        await self.skills.scan_place([0, 90, 180, 270])
+        self.assertIsNone(self.memory.pending, 'looking around at a place does not start a departure')
+
+    async def test_task_names_are_bound_to_places(self):
+        self.plan.task_refs = ['A']
+        first = await self.skills.scan_place([0])
+        self.assertEqual(first['names'], ['A'])
+        self.assertEqual(self.memory.names(), {'A': ['P01']})
+        self.assertEqual(self.skills.name_place('P01', 'start')['names'], {'A': ['P01'], 'start': ['P01']})
+        self.assertEqual(self.skills.name_place('P09', 'x')['status'], 'failed')
+        self.assertIn('[A] [start]', self.memory.catalog()[0]['line'])
+
+    async def test_plan_loop_drive_feeds_place_memory(self):
+        from harness.plan_loop import ActDecision, PlanActRunner
+        await self.skills.scan_place([0])
+        plan = PlanActRunner.__new__(PlanActRunner)
+        sent = []
+
+        class Skills:
+            log = []
+
+            async def send(self, command, label):
+                sent.append(command)
+
+        plan.skills, plan.place_skills, plan.located, plan.tracker = Skills(), self.skills, {}, None
+        plan.runner = SimpleNamespace(geometry={}, packet={'observation': {'observation_id': 'o', 'ego': {}}})
+        decision = ActDecision.model_validate({
+            'robot_id': 'kiwi', 'observation_id': 'o', 'tool': 'drive', 'reason': 'r', 'expected': '', 'lesson': '',
+            'skills_applied': [], 'failed_approach': '', 'same_as_ledger': None, 'label': None, 'bbox_px': None,
+            'xyz_m': None, 'approach': None, 'gripper_percent': None,
+            'drive': {'x': 0.1, 'y': 0.0, 'theta': 0.0, 'duration_ms': 800}})
+        await plan.perform(decision)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(self.memory.pending['motions'][0]['source'], 'drive')
 
 
 class ActDecisionPlaceToolsTest(unittest.TestCase):
@@ -360,6 +526,10 @@ class ActDecisionPlaceToolsTest(unittest.TestCase):
                          {'drive': drive})
         goto = ActDecision.model_validate(self.base(tool='goto_place', route=['T01'], headings=[0.0], drive=drive))
         self.assertEqual(goto.arguments(), {'route': ['T01'], 'headings': [0.0], 'drive': drive})
+        named = ActDecision.model_validate(self.base(tool='name_place', place_id='P02', name='A'))
+        self.assertEqual(named.arguments(), {'place_id': 'P02', 'name': 'A'})
+        with self.assertRaises(ValueError):
+            ActDecision.model_validate(self.base(tool='name_place', place_id='P02'))
         old = ActDecision.model_validate(self.base(tool='observe'))
         self.assertIsNone(old.headings, 'decisions without the new fields stay valid')
 

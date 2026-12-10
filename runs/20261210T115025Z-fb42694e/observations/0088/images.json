@@ -1,0 +1,10 @@
+{
+  "observation_id": "b806b988-1d66-4750-b4bf-bab0ef6fb9e2",
+  "images": [
+    {
+      "label": "front",
+      "path": "observations/0088/image-00.jpg",
+      "mime_type": "image/jpeg"
+    }
+  ]
+}

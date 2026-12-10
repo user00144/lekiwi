@@ -1,0 +1,15 @@
+{
+  "observation_id": "890882ca-deaf-4b33-a7aa-127d4a868f97",
+  "images": [
+    {
+      "label": "front",
+      "path": "observations/0001/image-00.jpg",
+      "mime_type": "image/jpeg"
+    },
+    {
+      "label": "wrist",
+      "path": "observations/0001/image-01.jpg",
+      "mime_type": "image/jpeg"
+    }
+  ]
+}

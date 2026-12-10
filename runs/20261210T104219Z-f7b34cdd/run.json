@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "robot_id": "kiwi-01",
+  "instruction": "Find the cube. It will be area B",
+  "started_at": "2026-12-10T10:42:19.954590+00:00",
+  "limits": {
+    "max_actions": 120,
+    "max_steps": 60,
+    "max_seconds": 1200.0
+  },
+  "mode": "execute",
+  "automatic_resume": false
+}

@@ -1,0 +1,134 @@
+{
+  "status": "budget_steps",
+  "detail": "",
+  "robot_id": "kiwi-01",
+  "task": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",
+  "steps": 60,
+  "action_attempts": 44,
+  "observations": 75,
+  "elapsed_s": 524.188,
+  "completion_claim": null,
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": null,
+  "automatic_resume": false,
+  "run_dir": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+  "loop": "plan-act",
+  "attempts": [],
+  "located_objects": {
+    "cube": {
+      "ok": true,
+      "xyz_m": [
+        0.6863,
+        0.3177,
+        -0.0901
+      ],
+      "pixel": [
+        123.0,
+        298.0
+      ],
+      "bbox_px": [
+        111.0,
+        298.0,
+        135.0,
+        314.0
+      ],
+      "frame": "arm_base",
+      "meaning": "gripper grasp point for an object resting on the floor (grasp_plane_z_m)",
+      "horizontal_distance_m": 0.6233,
+      "xy_change_per_3px_m": 0.1189,
+      "in_calibrated_region": false,
+      "xyz_m_raw": [
+        0.6863,
+        0.3177,
+        -0.0901
+      ],
+      "locate_offset_applied": false,
+      "reachable": false,
+      "reach": {
+        "hover": {
+          "executable": false,
+          "reason_codes": [
+            "ik_no_solution"
+          ],
+          "joint_span_deg": null
+        },
+        "grasp": {
+          "executable": false,
+          "reason_codes": [
+            "ik_no_solution"
+          ],
+          "joint_span_deg": null
+        }
+      },
+      "observation_id": "6f18cee5-c139-4fa5-9be5-3d1efbcb0154",
+      "stale": null
+    }
+  },
+  "memory": {
+    "verification": {
+      "verify_confirmed": false,
+      "executed_skills": false,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 26.361,
+      "passed": false
+    },
+    "hypotheses": [],
+    "reflection": {
+      "title": "The search used up the decision budget before the cube was within reach",
+      "file": "runs/memory/reflections-kiwi-01.md"
+    },
+    "ledger": {
+      "recorded": [
+        [
+          "F004",
+          "tried"
+        ]
+      ],
+      "resolved": []
+    },
+    "reuse": {
+      "S001": "failed_reuse",
+      "S002": "failed_reuse",
+      "S003": "failed_reuse",
+      "S005": "failed_reuse"
+    },
+    "library": {
+      "skipped": "episode success not verified",
+      "verification": {
+        "verify_confirmed": false,
+        "executed_skills": false,
+        "no_unresolved_motion_failure": true,
+        "expected_gripper_state": null,
+        "gripper_percent": 26.361,
+        "passed": false
+      }
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.748,
+        "spread": 0.18,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    },
+    "places": {
+      "places": 1,
+      "transitions": 3,
+      "frontier": 2,
+      "contradictions": 0
+    }
+  }
+}

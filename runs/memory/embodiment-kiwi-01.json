@@ -556,6 +556,66 @@
       ],
       "gain": 0.731,
       "axis": "forward"
+    },
+    {
+      "at": "2026-12-10T11:23:24.765543+00:00",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "label": "cube",
+      "commanded_m": [
+        0.085,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0604,
+        -0.001
+      ],
+      "gain": 0.711,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-12-10T11:23:37.646511+00:00",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+      "label": "cube",
+      "commanded_m": [
+        0.035,
+        0.0
+      ],
+      "measured_shift_m": [
+        -0.0197,
+        -0.0012
+      ],
+      "gain": 0.563,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-12-10T11:56:23.381125+00:00",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e",
+      "label": "cube",
+      "commanded_m": [
+        0.085,
+        0.0298
+      ],
+      "measured_shift_m": [
+        -0.0687,
+        -0.0425
+      ],
+      "gain": 0.876,
+      "axis": "forward"
+    },
+    {
+      "at": "2026-12-10T12:30:38.453418+00:00",
+      "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62",
+      "label": "cube",
+      "commanded_m": [
+        0.09,
+        -0.0198
+      ],
+      "measured_shift_m": [
+        -0.0705,
+        0.0062
+      ],
+      "gain": 0.762,
+      "axis": "forward"
     }
   ],
   "locate_samples": []

@@ -45,8 +45,8 @@ from .place_skills import PlaceComparison, PlaceDescription, PlaceRetrieval, Pla
 from .skills import SkillFailed, Skills
 
 SKILLS = ('locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
-          'scan_place', 'turn_to', 'traverse', 'goto_place')
-PLACE_TOOLS = ('scan_place', 'turn_to', 'traverse', 'goto_place')
+          'scan_place', 'turn_to', 'traverse', 'goto_place', 'name_place')
+PLACE_TOOLS = ('scan_place', 'turn_to', 'traverse', 'goto_place', 'name_place')
 DEFAULT_LIMITS = EpisodeLimits(max_actions=120, max_steps=60, max_seconds=1200)
 EXPERIENCE_RECALL = 30
 
@@ -56,7 +56,7 @@ class PlanStep(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     step: str = Field(min_length=1, max_length=300)
     skill: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
-                   'scan_place', 'turn_to', 'traverse', 'goto_place']
+                   'scan_place', 'turn_to', 'traverse', 'goto_place', 'name_place']
     success_check: str = Field(max_length=300)
 
 
@@ -177,7 +177,7 @@ class ActDecision(BaseModel):
     robot_id: str
     observation_id: str
     tool: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
-                  'scan_place', 'turn_to', 'traverse', 'goto_place', 'done', 'failed']
+                  'scan_place', 'turn_to', 'traverse', 'goto_place', 'name_place', 'done', 'failed']
     reason: str = Field(min_length=1, max_length=800)
     expected: str = Field(max_length=400)
     lesson: str = Field(max_length=600)
@@ -197,6 +197,7 @@ class ActDecision(BaseModel):
     place_id: str | None = Field(default=None, max_length=16)
     option_id: str | None = Field(default=None, max_length=32)
     route: list[str] | None = Field(default=None, min_length=1, max_length=40)
+    name: str | None = Field(default=None, max_length=60)
 
     @model_validator(mode='after')
     def arguments_match_tool(self):
@@ -205,6 +206,8 @@ class ActDecision(BaseModel):
             raise ValueError('scan_place needs headings: 1-12 angles in -360..360 deg')
         if tool == 'turn_to' and (not self.place_id or not self.option_id):
             raise ValueError('turn_to needs place_id and option_id')
+        if tool == 'name_place' and (not self.place_id or not (self.name or '').strip()):
+            raise ValueError('name_place needs place_id and name')
         if tool == 'traverse' and self.drive is None:
             raise ValueError('traverse needs drive: the forward step {x, y, theta, duration_ms}')
         if tool == 'goto_place' and (not self.route or not self.headings or self.drive is None):
@@ -229,7 +232,7 @@ class ActDecision(BaseModel):
         names = {'locate': ('label', 'bbox_px'), 'pick': ('xyz_m',), 'place': ('xyz_m',),
                  'move_to': ('xyz_m', 'approach'), 'gripper': ('gripper_percent',), 'drive': ('drive',),
                  'scan_place': ('headings',), 'turn_to': ('place_id', 'option_id'), 'traverse': ('drive',),
-                 'goto_place': ('route', 'headings', 'drive')}
+                 'goto_place': ('route', 'headings', 'drive'), 'name_place': ('place_id', 'name')}
         return {name: (value.model_dump() if isinstance(value, BaseModel) else value)
                 for name in names.get(self.tool, ()) for value in (getattr(self, name),)}
 
@@ -785,8 +788,11 @@ class PlanActRunner:
                 result.update(await self.place_skill(decision))
             elif tool == 'drive':
                 drive = decision.drive
-                await skills.send({'action': 'move', 'x': drive.x, 'y': drive.y, 'theta': drive.theta,
-                                   'duration_ms': drive.duration_ms, 'joints': None, 'cartesian': None}, 'drive')
+                command = {'action': 'move', 'x': drive.x, 'y': drive.y, 'theta': drive.theta,
+                           'duration_ms': drive.duration_ms, 'joints': None, 'cartesian': None}
+                await skills.send(command, 'drive')
+                if self.place_skills is not None:
+                    self.place_skills.record_motion(command, 'drive', track_heading=True)
                 for item in self.located.values():
                     item['stale'] = 'base moved after this was located; locate again'
                 if self.tracker is not None:
@@ -816,6 +822,8 @@ class PlanActRunner:
             outcome = await skills.turn_to(decision.place_id, decision.option_id)
         elif tool == 'traverse':
             outcome = await skills.traverse(decision.drive.model_dump())
+        elif tool == 'name_place':
+            return skills.name_place(decision.place_id, decision.name)
         else:
             outcome = await skills.goto_place(decision.route, decision.headings, decision.drive.model_dump())
         for item in self.located.values():
@@ -1229,29 +1237,38 @@ Place memory (context field "places"; null = this episode has no place memory). 
 surveyed itself, kept short here: counts, current (where the last scan_place recognised the robot, with
 bearing_now_deg; null after moving, so scan_place again before turn_to), here_options (movement options of the
 current place: directions you proposed the robot could move in, as bearings in that place's own frame, and where
-each led), frontier (options never moved through), routes ("T#: place option -> place", times traversed and
-reliability; "inferred" = the way back of a traversal, not yet moved through), objects, unresolved recognitions
+each led; progress_m / progress_tries = how far and how often you moved along it and were still recognised at the
+same place, so it has not led anywhere new yet), frontier (options never moved through), routes ("T#: place option -> place", times traversed and
+reliability; "inferred" = the way back of a traversal, not yet moved through; "free motion" = a route you
+travelled with drive or mixed commands, kept as the exact command sequence), here_free_routes, names (how the
+operator task refers to remembered places: {name: [place ids]}), objects, unresolved recognitions
 and contradictions. Full content of a place (P#), route (T#) or object (O#) comes through RECALL. Decide yourself
-how to use, check or grow this memory for the task; when the task needs a place or object that memory does not
+how to use, check or grow this memory for the task. Every base motion after a scan_place (drive, traverse, turns)
+is recorded and stored as the route to wherever the next scan_place recognises you, so scan when you arrive
+somewhere you may want to come back to or leave from. When the task needs a place or object that memory does not
 hold, these skills grow it:
 - scan_place {headings:[deg,...]}: the host turns to each heading (CCW degrees relative to the facing at the start
   of the scan; you choose how many and which) and takes a front image at each. You then describe the place
   (SCAN_DESCRIBE), choose which remembered places it could be (PLACE_RETRIEVE) and compare it with them
-  (PLACE_COMPARE). Result: place_id (known or new), confident, posterior, options. Memory is updated at once.
+  (PLACE_COMPARE). Result: place_id (known or new), confident, posterior, options, still_at_departure (true when the
+  robot is recognised at the place it just left). Memory is updated at once.
 - turn_to {place_id, option_id}: face an option of the place where the robot was just recognised. The result
   reports the measured turn and its residual; turn again if it matters.
 - traverse {drive:{x, y, theta, duration_ms}}: move in steps of the base velocity you give (same units and runtime
   limits as drive); after each step you judge (TRAVERSE_CHECK) continue / stop / blocked and may change the step.
 - goto_place {route:[T#,...], headings:[deg,...], drive:{...}}: follow a chain of transitions you chose from the
-  current place, moving with that step and running scan_place with headings at every arrival; it stops at the
-  first arrival that is not the expected place.
+  current place (an option route moves with that step; a free-motion route repeats its recorded commands from
+  the recorded departure bearing), running scan_place with headings at every arrival; it stops at the first
+  arrival that is not the expected place. Check clearance in the CURRENT images before choosing a route.
+- name_place {place_id, name}: record that the operator task calls a remembered place by this name.
 SCAN_DESCRIBE: HEADING i images are the views just taken; headings[i].rel_deg are their directions and
   headings[i].radar the radar returns (range, azimuth to the right). Describe the place so you could recognise
   it later from any direction: description (the whole place), headings (what each view shows), features (stable,
   distinctive things that would identify this place again, described your own way, each with the heading index
   where it is visible), options (directions the robot could move in from here, heading_rel_deg in the same frame
   as headings[].rel_deg; came_from=true for the one leading back the way the robot arrived, given as
-  came_from_rel_deg when known), objects you notice. features_that_identified_places_before lists features that
+  came_from_rel_deg when known), objects you notice, task_refs (how the operator task refers to this place, when
+  you judge this is the place the task means; [] otherwise). features_that_identified_places_before lists features that
   told places apart earlier, learned from experience; they are not instructions.
 PLACE_RETRIEVE: catalog lists every remembered place in one line (summary, views, prior = how often the departure
   just taken led there, description_evidence = learned likelihood ratio of the description match; both hints).

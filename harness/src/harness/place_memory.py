@@ -36,9 +36,10 @@ from .episode import atomic_json
 
 EMBED_DIM = 512
 SIM_BINS = 10
-# Weak prior pseudo-counts for how the model's same/unsure/different verdict relates to the truth.
-VERDICT_PRIOR = {'same': {'same': 2.0, 'unsure': 1.0, 'different': 1.0},
-                 'different': {'same': 1.0, 'unsure': 1.0, 'different': 2.0}}
+# Prior pseudo-counts for how the model's same/unsure/different verdict relates to the truth: a visual verdict is
+# usually right (likelihood ratio 4). Only a starting belief; corroborated recognitions overwrite it with data.
+VERDICT_PRIOR = {'same': {'same': 4.0, 'unsure': 1.0, 'different': 1.0},
+                 'different': {'same': 1.0, 'unsure': 1.0, 'different': 4.0}}
 _TOKEN_RE = re.compile(r'[0-9A-Za-z가-힣_]+')
 
 
@@ -122,7 +123,39 @@ class PlaceMemory:
                     continue
                 self.views[view['view_id']] = view
         self.assignment = {view_id: place_id for place_id, place in self.places.items() for view_id in place['views']}
+        if self._normalize():
+            self.save()
         self.calibration = self._recalibrate()
+
+    def _normalize(self):
+        """Re-read older graphs with the current meaning: a 'route' that only led back to the place it left is
+        progress on that option, and a way back inferred from it is dropped. Raw views/recognitions are untouched."""
+        changed = False
+        for tid, transition in list(self.transitions.items()):
+            src = self.resolve(transition['from_place'])
+            if transition.get('hypothesis') or transition['option_id'] is None:
+                continue
+            arrivals = {self.resolve(p) for p, n in transition['destinations'].items() if n}
+            if arrivals and arrivals <= {src}:
+                option = self.option(src, transition['option_id'])
+                if option is not None:
+                    option.setdefault('progress', []).extend(
+                        {k: v for k, v in t.items() if k != 'arrived'} | {'view_id': t.get('arrival_view')}
+                        for t in transition['traversals'])
+                    if option['status'] == 'traversed':
+                        option['status'] = 'proposed'
+                del self.transitions[tid]
+                self.changes.append({'kind': 'reinterpret', 'transition_id': tid, 'at': _now(),
+                                     'reason': 'led back to the place it left: kept as progress on the option'})
+                changed = True
+        for tid, transition in list(self.transitions.items()):
+            if transition.get('hypothesis') and transition.get('inferred_from') not in self.transitions:
+                option = self.option(transition['from_place'], transition['option_id'])
+                if option is not None and option['status'] == 'inferred':
+                    option['status'] = 'proposed'
+                del self.transitions[tid]
+                changed = True
+        return changed
 
     # -- storage -----------------------------------------------------------------------
     @staticmethod
@@ -178,6 +211,26 @@ class PlaceMemory:
         with self.views_path.open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(view, ensure_ascii=False) + '\n')
 
+    def name_place(self, place_id, name, *, run='', view_id=None, source='decision'):
+        """Record that the operator task calls this place `name` (the model's judgement, kept with provenance)."""
+        place = self.places.get(self.resolve(place_id))
+        name = str(name or '').strip()
+        if place is None or not name:
+            return False
+        names = place.setdefault('names', [])
+        if not any(n['name'].lower() == name.lower() for n in names):
+            names.append({'name': name, 'source': source, 'run': run, 'view_id': view_id, 'at': _now()})
+            self.save()
+        return True
+
+    def names(self):
+        """{name: [place ids]} — several places may carry a name; the model resolves that."""
+        index = {}
+        for place_id, place in self.places.items():
+            for item in place.get('names', []):
+                index.setdefault(item['name'], []).append(place_id)
+        return index
+
     def place_view(self, place_id):
         place = self.places[place_id]
         return self.views.get(place['anchor_view'])
@@ -208,7 +261,8 @@ class PlaceMemory:
         rows = []
         for place_id, place in self.places.items():
             sim = self._similarity(view, place_id)
-            rows.append({'place_id': place_id, 'summary': place.get('summary', '')[:200],
+            rows.append({'place_id': place_id, 'names': [n['name'] for n in place.get('names', [])],
+                         'summary': place.get('summary', '')[:200],
                          'views': len(place['views']), 'prior': round(prior[place_id], 4),
                          'description_evidence': round(app['same'][_bin(sim)] / app['different'][_bin(sim)], 2)})
         return rows
@@ -216,7 +270,8 @@ class PlaceMemory:
     def comparison_view(self, place_id):
         """What one comparison turn sees of a known place: summary, features with reliability, options."""
         place = self.places[place_id]
-        return {'place_id': place_id, 'summary': place.get('summary', ''),
+        return {'place_id': place_id, 'names': [n['name'] for n in place.get('names', [])],
+                'summary': place.get('summary', ''),
                 'features': [{'feature_id': f['feature_id'], 'feature': f['feature'], 'bearing_deg': f['bearing_deg'],
                               'reliability': self.feature_reliability(place_id, f['feature_id'])}
                              for f in place['features']],
@@ -348,6 +403,10 @@ class PlaceMemory:
                                       'feature': item['feature'], 'bearing_deg': bearing,
                                       'view_id': view['view_id']})
         view['feature_verdicts'] = verdicts
+        for ref in view.get('task_refs') or []:
+            if str(ref).strip() and not any(n['name'].lower() == str(ref).strip().lower() for n in place.setdefault('names', [])):
+                place['names'].append({'name': str(ref).strip(), 'source': 'scan', 'run': view.get('run'),
+                                       'view_id': view['view_id'], 'at': _now()})
         if len(view.get('description', '')) > len(place.get('summary', '')):
             place['summary'] = view['description']
 
@@ -357,13 +416,29 @@ class PlaceMemory:
         return next((o for o in place['options'] if o['option_id'] == option_id), None) if place else None
 
     def transition_for(self, place_id, option_id):
+        if option_id is None:
+            return None  # free routes are keyed by (from, to), see free_routes()
         place_id = self.resolve(place_id)
         return next((t for t in self.transitions.values()
                      if self.resolve(t['from_place']) == place_id and t['option_id'] == option_id), None)
 
-    def depart(self, place_id, option_id, run=''):
-        self.pending = {'place_id': self.resolve(place_id), 'option_id': option_id, 'run': run, 'at': _now()}
+    def depart(self, place_id, option_id, run='', bearing=None):
+        """Start (or, for the same place and episode, refine) the departure that the next survey closes."""
+        place_id = self.resolve(place_id)
+        same = self.pending and self.pending.get('place_id') == place_id and self.pending.get('run') == run
+        if same:
+            if option_id is not None:
+                self.pending['option_id'] = option_id
+        else:
+            self.pending = {'place_id': place_id, 'option_id': option_id, 'run': run, 'at': _now(),
+                            'bearing_deg': bearing, 'motions': []}
         self.save()
+
+    def add_motion(self, motion):
+        """Every base command since the last survey (drive, traverse step, turn) belongs to the departure."""
+        if self.pending is not None:
+            self.pending.setdefault('motions', []).append(motion)
+            self.save()
 
     def blocked(self, run=''):
         if self.pending:
@@ -382,6 +457,18 @@ class PlaceMemory:
             self.save()
             return None
         src, option_id = self.resolve(came_from['place_id']), came_from['option_id']
+        travel = {**travel, 'motions': came_from.get('motions') or [], 'departure_bearing_deg': came_from.get('bearing_deg')}
+        if option_id is None:
+            return self._arrive_free(view, src, place_id, travel, run)
+        if self.resolve(place_id) == src:
+            # Moved along the option but was recognised at the place it left: no new place reached yet.
+            # Kept as progress on the option (it stays unexplored), never as a route back to itself.
+            option = self.option(src, option_id)
+            if option is not None:
+                option.setdefault('progress', []).append({'run': run, 'at': _now(), 'view_id': view['view_id'],
+                                                          **travel})
+            self.save()
+            return None
         transition = self.transition_for(src, option_id)
         if transition is None or transition.get('hypothesis'):
             if transition is None:
@@ -400,6 +487,30 @@ class PlaceMemory:
         option = self.option(src, option_id)
         if option is not None:
             option['status'] = 'traversed'
+        self._infer_way_back(view, place_id, src, transition)
+        self.save()
+        return transition['transition_id']
+
+    def _arrive_free(self, view, src, place_id, travel, run):
+        """Arrived by motions that did not go through a proposed option: a free route keyed by (from, to)."""
+        place_id = self.resolve(place_id)
+        if place_id == src:
+            self.save()
+            return None
+        transition = next((t for t in self.transitions.values() if t['option_id'] is None and not t.get('hypothesis')
+                           and self.resolve(t['from_place']) == src and self.destination(t) == place_id), None)
+        if transition is None:
+            transition = {'transition_id': self._next('T'), 'from_place': src, 'option_id': None,
+                          'destinations': {}, 'traversals': [], 'hypothesis': False}
+            self.transitions[transition['transition_id']] = transition
+        transition['destinations'][place_id] = transition['destinations'].get(place_id, 0) + 1
+        transition['traversals'].append({'run': run, 'at': _now(), 'arrival_view': view['view_id'],
+                                         'arrived': place_id, **travel})
+        self._infer_way_back(view, place_id, src, transition)
+        self.save()
+        return transition['transition_id']
+
+    def _infer_way_back(self, view, place_id, src, transition):
         back = next((oid for oid, o in zip(view.get('option_ids', []), view.get('options', [])) if o.get('came_from')),
                     None)
         transition['entry_option_id'] = back
@@ -411,8 +522,10 @@ class PlaceMemory:
             reverse_option = self.option(place_id, back)
             if reverse_option is not None and reverse_option['status'] == 'proposed':
                 reverse_option['status'] = 'inferred'
-        self.save()
-        return transition['transition_id']
+
+    def free_routes(self, place_id):
+        return [t for t in self.transitions.values()
+                if t['option_id'] is None and self.resolve(t['from_place']) == self.resolve(place_id)]
 
     def reliability(self, transition):
         counts = transition['destinations']
@@ -491,12 +604,32 @@ class PlaceMemory:
         return merged
 
     # -- learned evidence models -----------------------------------------------------------------
+    def _approach(self, rec):
+        came = rec.get('came_from')
+        if not came:
+            return ('episode start', rec.get('run'))
+        return (self.resolve(came['place_id']), came['option_id'])
+
+    def _corroborated(self):
+        """Recognitions whose place was also recognised from a different approach (another departure, or another
+        episode start). Only these label the evidence, so a verdict never confirms itself."""
+        approaches = {}
+        for rec in self.recognitions:
+            place = self.resolve(self.assignment.get(rec['view_id'], rec.get('assigned')))
+            approaches.setdefault(place, set()).add(self._approach(rec))
+        return {rec['recognition_id'] for rec in self.recognitions
+                if len(approaches[self.resolve(self.assignment.get(rec['view_id'], rec.get('assigned')))]
+                       - {self._approach(rec)}) > 0}
+
     def _recalibrate(self):
-        """Count tables from every recorded comparison against the CURRENT assignment (self-correcting)."""
+        """Count tables from corroborated comparisons against the CURRENT assignment (self-correcting)."""
         verdict = {truth: dict(table) for truth, table in VERDICT_PRIOR.items()}
         appearance = {'same': [1.0] * SIM_BINS, 'different': [1.0] * SIM_BINS}
         features = {}
+        corroborated = self._corroborated()
         for rec in self.recognitions:
+            if rec['recognition_id'] not in corroborated:
+                continue
             truth_place = self.resolve(self.assignment.get(rec['view_id'], rec.get('assigned')))
             for cand in rec.get('compared', []):
                 truth = 'same' if self.resolve(cand['place_id']) == truth_place else 'different'
@@ -565,16 +698,24 @@ class PlaceMemory:
             rows = []
             for option in place['options']:
                 transition = self.transition_for(place_id, option['option_id'])
+                progress = option.get('progress') or []
                 rows.append({'option_id': option['option_id'], 'bearing_deg': option['bearing_deg'],
                              'status': option['status'],
+                             'progress_m': round(sum(p.get('commanded_m') or 0 for p in progress), 3),
+                             'progress_tries': len(progress),
                              'description': option['descriptions'][-1] if option['descriptions'] else '',
                              'transition_id': transition['transition_id'] if transition else None,
                              'leads_to': self.destination(transition) if transition else None,
                              'hypothesis': bool(transition and transition.get('hypothesis')),
                              'traversals': len(transition['traversals']) if transition else 0,
                              'reliability': self.reliability(transition) if transition else None})
+            free = [{'transition_id': t['transition_id'], 'leads_to': self.destination(t),
+                     'traversals': len(t['traversals']), 'reliability': self.reliability(t),
+                     'motions': len((t['traversals'][-1] if t['traversals'] else {}).get('motions') or [])}
+                    for t in self.free_routes(place_id) if not t.get('hypothesis')]
             graph[place_id] = {'summary': place.get('summary', '')[:240], 'views': len(place['views']),
-                               'options': rows}
+                               'names': [n['name'] for n in place.get('names', [])], 'options': rows,
+                               'free_routes': free}
         return graph
 
     def summary(self, frame=None):
@@ -584,12 +725,18 @@ class PlaceMemory:
         routes = []
         for tid, t in self.transitions.items():
             reliability = self.reliability(t)
-            routes.append(f"{tid}: {self.resolve(t['from_place'])} {t['option_id']} -> {self.destination(t)}"
+            via = t['option_id'] or f"free motion ({len((t['traversals'][-1] if t['traversals'] else {}).get('motions') or [])} commands)"
+            routes.append(f"{tid}: {self.resolve(t['from_place'])} {via} -> {self.destination(t)}"
                           + (' (inferred)' if t.get('hypothesis') else f' ({len(t["traversals"])}x, {reliability})'))
         return {'empty': self.empty(), 'counts': {'places': len(self.places), 'routes': len(self.transitions),
                                                   'objects': len(self.objects)},
-                'current': frame, 'pending_departure': self.pending,
+                'names': self.names(),
+                'current': frame,
+                'pending_departure': None if not self.pending else {
+                    **{k: v for k, v in self.pending.items() if k != 'motions'},
+                    'motions_since_survey': len(self.pending.get('motions') or [])},
                 'here_options': self.graph_view()[here]['options'] if here in self.places else None,
+                'here_free_routes': self.graph_view()[here]['free_routes'] if here in self.places else None,
                 'frontier': [f"{o['option_id']} @{o['bearing_deg']:+.0f} {o['status']}: {o['description'][:60]}"
                              for o in self.frontier()],
                 'routes': routes,
@@ -604,11 +751,12 @@ class PlaceMemory:
         for place_id, place in self.places.items():
             options = place['options']
             open_count = sum(o['status'] in ('proposed', 'inferred') for o in options)
-            lines.append({'id': place_id, 'line': f'place · {place.get("summary", "")[:160]} · options {len(options)} '
+            named = ''.join(f'[{n["name"]}] ' for n in place.get('names', []))
+            lines.append({'id': place_id, 'line': f'place {named}· {place.get("summary", "")[:160]} · options {len(options)} '
                                                   f'(unexplored {open_count}) · views {len(place["views"])}'})
         for tid, transition in self.transitions.items():
-            option = self.option(transition['from_place'], transition['option_id'])
-            text = option['descriptions'][-1][:80] if option and option['descriptions'] else ''
+            option = self.option(transition['from_place'], transition['option_id']) if transition['option_id'] else None
+            text = option['descriptions'][-1][:80] if option and option['descriptions'] else 'free motion'
             lines.append({'id': tid, 'line': (
                 f'route · {self.resolve(transition["from_place"])} via {transition["option_id"]} ({text}) -> '
                 f'{self.destination(transition)} · traversed {len(transition["traversals"])}x'

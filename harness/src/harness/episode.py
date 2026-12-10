@@ -141,6 +141,15 @@ def backoff(attempt):
     return RETRY_BACKOFF_S[min(attempt - 1, len(RETRY_BACKOFF_S) - 1)]
 
 
+# What a runtime movement block means for the operator (the runtime's own reason code is always shown too).
+RUNTIME_BLOCK_ADVICE = {
+    'action_cache_full': 'the runtime action journal is full; restart lekiwi_runtime (update it to keep long runs going)',
+    'uncertain_execution': 'the runtime stopped itself after an unconfirmed command; check the robot, then restart it',
+    'no_fresh_camera': 'no camera produced a fresh frame; check the camera connections',
+    'observation_expired': 'the observation expired; a new observation is needed',
+}
+
+
 class EpisodeStopped(Exception):
     def __init__(self, reason, detail=''):
         super().__init__(detail or reason)
@@ -349,8 +358,11 @@ class EpisodeRunner:
         if self.runtime_id is not None and runtime_id != self.runtime_id:
             raise EpisodeStopped('runtime_changed', 'Runtime restarted during this episode')
         age = context.get('max_age_s')
-        if (context.get('movement_allowed') is not True or type(age) not in (int, float) or
-                not math.isfinite(age) or age <= 0 or not images):
+        if context.get('movement_allowed') is not True:
+            reason = context.get('reason') or 'unspecified'
+            advice = RUNTIME_BLOCK_ADVICE.get(reason, 'the runtime reports that movement is not allowed')
+            raise EpisodeStopped('movement_blocked', f'Runtime blocks movement ({reason}): {advice}')
+        if type(age) not in (int, float) or not math.isfinite(age) or age <= 0 or not images:
             raise EpisodeStopped('observation_invalid', 'Fresh usable camera/state observations are required')
         incoming_constraints = context.get('recovery_constraints')
         if incoming_constraints is not None:

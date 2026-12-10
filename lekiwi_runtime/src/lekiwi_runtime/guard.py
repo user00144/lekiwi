@@ -4,6 +4,7 @@ This is an execution/observation contract, not a collision or localization syste
 All clocks and sensor timestamps are checked on the robot host.
 """
 
+from collections import deque
 from copy import deepcopy
 import json
 import math
@@ -44,7 +45,10 @@ def _fresh(sensor, max_age_s, now):
 
 class ExecutionGuard:
     def __init__(self, robot, *, max_age_s=60.0, post_timeout_s=2.0,
-                 max_actions=128, max_cache_bytes=32 * 1024 * 1024):
+                 max_actions=100_000, max_cache_bytes=64 * 1024 * 1024, full_responses=8):
+        # Every action identity is kept for the whole process (an old identity can never execute again). Only the
+        # most recent `full_responses` keep their observation images for a lost-reply resend; older ones keep
+        # their outcome only, so a run of many short base steps no longer fills the journal.
         self.robot = robot
         self.runtime_id = str(uuid4())
         self.max_age_s = max_age_s
@@ -54,6 +58,8 @@ class ExecutionGuard:
         self._baseline = None
         self._cache = {}
         self._cache_bytes = 0
+        self.full_responses = full_responses
+        self._recent = deque()
         self._halt_reason = None
         self._arm_failure = None
         self._recovery_constraints = None
@@ -667,4 +673,21 @@ class ExecutionGuard:
             size = len(fingerprint.encode()) + len(json.dumps(response).encode())
         self._cache[identity] = (fingerprint, deepcopy(response))
         self._cache_bytes += size
+        self._recent.append(identity)
+        while len(self._recent) > self.full_responses:
+            self._compact(self._recent.popleft())
         return response
+
+    def _compact(self, identity):
+        """Drop the observation of an older journaled response; its identity and outcome stay."""
+        fingerprint, response = self._cache[identity]
+        if "observation" not in response:
+            return
+        before = len(fingerprint.encode()) + len(json.dumps(response, allow_nan=False, separators=(",", ":")).encode())
+        compact = {key: value for key, value in response.items() if key != "observation"}
+        compact["status"] = {"completed": "completed_without_observation", "warning": "warning_without_observation",
+                             "stopped": "stopped_without_observation"}.get(compact["status"], compact["status"])
+        compact["observation_error"] = "journal_compacted"
+        after = len(fingerprint.encode()) + len(json.dumps(compact, allow_nan=False, separators=(",", ":")).encode())
+        self._cache[identity] = (fingerprint, compact)
+        self._cache_bytes += after - before

@@ -1,16 +1,19 @@
 {
   "version": 1,
   "robot_id": "kiwi-01",
-  "next_id": 5,
+  "next_id": 8,
   "entries": [
     {
       "id": "S001",
       "created_at": "2026-11-19T07:52:50.272414+00:00",
       "confirmed_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849"
+        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
       "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510"
+        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca"
       ],
       "kind": "workflow",
       "topic": "episodic-workflows.md",
@@ -65,10 +68,15 @@
       "id": "S002",
       "created_at": "2026-11-19T07:52:50.272477+00:00",
       "confirmed_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849"
+        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
       "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510"
+        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
       ],
       "kind": "repair",
       "topic": "mobile-grasp.md",
@@ -146,10 +154,15 @@
       "id": "S003",
       "created_at": "2026-11-19T07:52:50.272491+00:00",
       "confirmed_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849"
+        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
       "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510"
+        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
       ],
       "kind": "repair",
       "topic": "mobile-grasp.md",
@@ -259,6 +272,223 @@
           "no_unresolved_motion_failure": true,
           "expected_gripper_state": null,
           "gripper_percent": 54.146,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "S005",
+      "created_at": "2026-12-10T11:12:25.333123+00:00",
+      "confirmed_in": [
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
+      ],
+      "failed_reuse_in": [
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
+      ],
+      "kind": "workflow",
+      "topic": "episodic-workflows.md",
+      "task": "Find the cube. It will be area B",
+      "labels": [],
+      "shape": "scan_place>traverse>drive>scan_place>traverse>scan_place>turn_to>traverse>scan_place>turn_to>traverse>scan_place>turn_to",
+      "title": "Find the cube. It will be area B (scan_place>traverse>drive>scan_place>traverse>scan_place>turn_to>traverse>scan_place>turn_to>traverse>scan_place>turn_to)",
+      "trigger": "Task similar to \"Find the cube. It will be area B\"",
+      "contrast": null,
+      "snippet": [
+        "scan_place()",
+        "traverse()",
+        "drive(x=0.12 m/s, y=0.0 m/s, theta=0.0 deg/s, 650 ms)",
+        "scan_place()",
+        "traverse()",
+        "scan_place()",
+        "turn_to()",
+        "traverse()",
+        "scan_place()",
+        "turn_to()",
+        "traverse()",
+        "scan_place()",
+        "turn_to()"
+      ],
+      "strategy": "At the aisle end, scan diagonally around the partition edges to reveal alcoves hidden from the straight-ahead view. At the aisle end, scan diagonally past both partition edges to inspect alcoves hidden from the straight-ahead view.",
+      "provenance": {
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+        "date": "2026-12-10T11:12:25.333054+00:00",
+        "verification": {
+          "verify_confirmed": true,
+          "executed_skills": true,
+          "no_unresolved_motion_failure": true,
+          "expected_gripper_state": null,
+          "gripper_percent": 54.146,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "S006",
+      "created_at": "2026-12-10T11:24:41.625745+00:00",
+      "confirmed_in": [
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
+      ],
+      "failed_reuse_in": [
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
+      ],
+      "kind": "workflow",
+      "topic": "episodic-workflows.md",
+      "task": "Pick up the cube.",
+      "labels": [
+        "cube"
+      ],
+      "shape": "scan_place>turn_to>traverse>scan_place>turn_to>drive>home>drive>traverse>move_to>drive>traverse>scan_place>turn_to>traverse>scan_place>turn_to>drive>locate>drive>traverse>locate>drive>locate>drive>locate>drive>locate>move_to>gripper>move_to",
+      "title": "Pick up the cube. (scan_place>turn_to>traverse>scan_place>turn_to>drive>home>drive>traverse>move_to>drive>traverse>scan_place>turn_to>traverse>scan_place>turn_to>drive>locate>drive>traverse>locate>drive>locate>drive>locate>drive>locate>move_to>gripper>move_to)",
+      "trigger": "Task similar to \"Pick up the cube.\" with cube",
+      "contrast": null,
+      "snippet": [
+        "scan_place()",
+        "turn_to()",
+        "traverse()",
+        "scan_place()",
+        "turn_to()",
+        "drive(x=0.08 m/s, y=0.0 m/s, theta=0.0 deg/s, 300 ms)",
+        "home()",
+        "drive(x=0.12 m/s, y=0.0 m/s, theta=0.0 deg/s, 650 ms)",
+        "traverse()",
+        "move_to([0.16, 0.006, 0.07], approach='free')",
+        "drive(x=0.1 m/s, y=0.025 m/s, theta=0.0 deg/s, 600 ms)",
+        "traverse()",
+        "scan_place()",
+        "turn_to()",
+        "traverse()",
+        "scan_place()",
+        "turn_to()",
+        "drive(x=0.0 m/s, y=0.1 m/s, theta=0.0 deg/s, 650 ms)",
+        "drive(x=0.12 m/s, y=0.0 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-28.0 deg/s, 850 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-28.0 deg/s, 850 ms)",
+        "locate('cube') -> xyz [1.0593, -0.282, -0.0901], reachable=False",
+        "drive(x=0.13 m/s, y=0.0 m/s, theta=0.0 deg/s, 800 ms)",
+        "drive(x=0.13 m/s, y=0.0 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-25.0 deg/s, 850 ms)",
+        "traverse()",
+        "locate('cube') -> xyz [0.4424, 0.0078, -0.0901], reachable=False",
+        "drive(x=0.12 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "locate('cube') -> xyz [0.3579, -0.0015, -0.0901], reachable=False",
+        "drive(x=0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 850 ms)",
+        "locate('cube') -> xyz [0.2975, -0.0025, -0.0901], reachable=True",
+        "drive(x=0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 350 ms)",
+        "locate('cube') -> xyz [0.2778, -0.0037, -0.0901], reachable=True",
+        "move_to([0.2778, -0.0037, -0.044], approach='grasp')",
+        "move_to([0.285, -0.0037, -0.069], approach='grasp')",
+        "gripper(26.0%)",
+        "move_to([0.2824, -0.0033, -0.042], approach='grasp')"
+      ],
+      "strategy": "Use a fresh locate from inside calibrated reach, check pad contact in the wrist view, and verify floor clearance after a short monitored lift. Confirm the actual held pose when the shoulder stops short. Locate the cube within calibrated reach, check both pad contacts in the wrist view, and use a short monitored lift. If the arm stops short, verify floor clearance and grip stability at the measured pose.",
+      "provenance": {
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+        "date": "2026-12-10T11:24:41.625492+00:00",
+        "verification": {
+          "verify_confirmed": true,
+          "executed_skills": true,
+          "no_unresolved_motion_failure": true,
+          "expected_gripper_state": null,
+          "gripper_percent": 27.537,
+          "passed": true
+        }
+      }
+    },
+    {
+      "id": "S007",
+      "created_at": "2026-12-10T12:02:35.219082+00:00",
+      "confirmed_in": [],
+      "failed_reuse_in": [
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
+        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
+      ],
+      "kind": "workflow",
+      "topic": "episodic-workflows.md",
+      "task": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",
+      "labels": [
+        "cube"
+      ],
+      "shape": "traverse>move_to>traverse>scan_place>traverse>drive>traverse>drive>locate>drive>locate>drive>locate>drive>locate>gripper>move_to>gripper>move_to>home>drive",
+      "title": "Without bumping into any walls, fetch the cube from place A and bring  (traverse>move_to>traverse>scan_place>traverse>drive>traverse>drive>locate>drive>locate>drive>locate>drive>locate>gripper>move_to>gripper>move_to>home>drive)",
+      "trigger": "Task similar to \"Without bumping into any walls, fetch the cube from place A and bring it back to where you started.\" with cube",
+      "contrast": null,
+      "snippet": [
+        "traverse()",
+        "move_to([0.16, 0.006, 0.11], approach='free')",
+        "traverse()",
+        "scan_place()",
+        "traverse()",
+        "drive(x=0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=28.0 deg/s, 900 ms)",
+        "drive(x=0.095 m/s, y=0.0 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.085 m/s, y=-0.035 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.095 m/s, y=-0.015 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=28.0 deg/s, 900 ms)",
+        "drive(x=0.06 m/s, y=-0.075 m/s, theta=0.0 deg/s, 850 ms)",
+        "traverse()",
+        "drive(x=0.075 m/s, y=-0.045 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=26.0 deg/s, 800 ms)",
+        "drive(x=0.095 m/s, y=-0.025 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 900 ms)",
+        "locate('cube') -> xyz [0.5033, 0.083, -0.0901], reachable=False",
+        "drive(x=0.11 m/s, y=0.025 m/s, theta=0.0 deg/s, 900 ms)",
+        "locate('cube') -> xyz [0.4368, 0.0685, -0.0901], reachable=False",
+        "drive(x=0.115 m/s, y=0.045 m/s, theta=0.0 deg/s, 900 ms)",
+        "locate('cube') -> xyz [0.3491, 0.0308, -0.0901], reachable=False",
+        "drive(x=0.1 m/s, y=0.035 m/s, theta=0.0 deg/s, 850 ms)",
+        "locate('cube') -> xyz [0.2804, -0.0117, -0.0901], reachable=True",
+        "gripper(54.6%)",
+        "move_to([0.2804, -0.0117, -0.044], approach='grasp')",
+        "move_to([0.287, -0.017, -0.069], approach='grasp')",
+        "move_to([0.286, -0.023, -0.069], approach='grasp')",
+        "move_to([0.285, -0.031, -0.069], approach='grasp')",
+        "gripper(26.0%)",
+        "move_to([0.283, -0.029, -0.043], approach='grasp')",
+        "move_to([0.25, -0.022, -0.025], approach='grasp')",
+        "home()",
+        "drive(x=-0.1 m/s, y=-0.035 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=-0.11 m/s, y=-0.035 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=-0.11 m/s, y=-0.025 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=-0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=-0.095 m/s, y=0.0 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-25.0 deg/s, 760 ms)",
+        "drive(x=-0.075 m/s, y=0.03 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=-0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.09 m/s, y=0.025 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-24.0 deg/s, 650 ms)",
+        "drive(x=-0.095 m/s, y=0.015 m/s, theta=0.0 deg/s, 850 ms)",
+        "drive(x=-0.09 m/s, y=0.03 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-24.0 deg/s, 850 ms)",
+        "drive(x=-0.105 m/s, y=0.025 m/s, theta=0.0 deg/s, 900 ms)",
+        "drive(x=-0.105 m/s, y=0.02 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.115 m/s, y=0.02 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=0.0 m/s, y=0.0 m/s, theta=-22.0 deg/s, 850 ms)",
+        "drive(x=-0.135 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.135 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.135 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.14 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.14 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.14 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.12 m/s, y=0.0 m/s, theta=0.0 deg/s, 950 ms)",
+        "drive(x=-0.1 m/s, y=0.0 m/s, theta=0.0 deg/s, 750 ms)",
+        "drive(x=-0.08 m/s, y=0.0 m/s, theta=0.0 deg/s, 600 ms)",
+        "drive(x=0.0 m/s, y=0.085 m/s, theta=0.0 deg/s, 800 ms)",
+        "drive(x=0.0 m/s, y=0.065 m/s, theta=-2.0 deg/s, 800 ms)"
+      ],
+      "strategy": "Use short reverse steps and compare both near support feet and the far seam with the starting image before stopping. Use the far seam and support feet on both sides to judge return position, then confirm the cube with a fresh wrist image while stopped.",
+      "provenance": {
+        "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e",
+        "date": "2026-12-10T12:02:35.218678+00:00",
+        "verification": {
+          "verify_confirmed": true,
+          "executed_skills": true,
+          "no_unresolved_motion_failure": true,
+          "expected_gripper_state": null,
+          "gripper_percent": 27.723,
           "passed": true
         }
       }

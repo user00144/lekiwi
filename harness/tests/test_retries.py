@@ -100,6 +100,21 @@ class RetryTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(tools.observe_calls, episode.OBSERVE_ATTEMPTS)
 
 
+class MovementBlockedTest(unittest.TestCase):
+    def test_runtime_reason_is_reported_instead_of_a_camera_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner = EpisodeRunner(None, None, 'kiwi', 'task', Path(tmp) / 'run', EpisodeLimits(5, 10, 60))
+            packet = {'capabilities': {'guarded_execution': 1},
+                      'observation': {'observation_id': 'o', 'runtime_id': 'r'},
+                      'action_context': {'observation_id': 'o', 'runtime_id': 'r', 'movement_allowed': False,
+                                         'max_age_s': 60, 'reason': 'action_cache_full'}}
+            with self.assertRaises(EpisodeStopped) as stopped:
+                runner._accept_observation(packet, [('front', 'x', 'image/jpeg')])
+            self.assertEqual(stopped.exception.reason, 'movement_blocked')
+            self.assertIn('action_cache_full', stopped.exception.detail)
+            self.assertIn('restart lekiwi_runtime', stopped.exception.detail)
+
+
 class DecisionRetryTest(unittest.IsolatedAsyncioTestCase):
     async def test_malformed_answer_is_returned_to_the_model(self):
         from harness.plan_loop import PlanActRunner, VerifyDecision

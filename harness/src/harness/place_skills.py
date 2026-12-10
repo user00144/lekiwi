@@ -52,6 +52,7 @@ class PlaceDescription(BaseModel):
     features: list[FeatureNote] = Field(max_length=12)
     options: list[OptionNote] = Field(max_length=12)
     objects: list[ObjectNote] = Field(max_length=12)
+    task_refs: list[str] = Field(default_factory=list, max_length=4)  # how the task refers to this place, if it means it
 
 
 class PlaceRetrieval(BaseModel):
@@ -143,7 +144,8 @@ class PlaceSkills:
         self.heading = 0.0                              # robot heading this episode, CCW deg from the start
         self.yaw_fit = {'product': 0.0, 'moved': 0.0}   # sum(measured*commanded), sum(|measured|) over turns
         self.frame = None                               # {place_id, heading0, offset_deg, confident}
-        self.departure = None                           # {place_id, option_id, heading}
+        self.departure = None                           # {place_id, option_id, heading(of travel)}
+        self._scanning = False                          # turns inside a survey are looking around, not travel
 
     @property
     def runner(self):
@@ -169,10 +171,33 @@ class PlaceSkills:
         return {**self.frame, 'bearing_now_deg': self.current_bearing()}
 
     # -- motion ---------------------------------------------------------------------------
+    def record_motion(self, command, source, *, track_heading=False):
+        """Attach one base command to the departure from the last surveyed place (any tool, including drive),
+        so the next survey can store how the robot got there. Survey turns are not travel."""
+        if self._scanning:
+            return
+        x, y = float(command.get('x') or 0), float(command.get('y') or 0)
+        theta, duration = float(command.get('theta') or 0), int(command.get('duration_ms') or 0)
+        if self.departure is None:
+            if self.frame is None:
+                return  # no surveyed place this episode to attach the motion to
+            self.departure = {'place_id': self.frame['place_id'], 'option_id': None, 'heading': self.heading}
+            self.memory.depart(self.frame['place_id'], None, run=str(self.runner.record.path),
+                               bearing=self.current_bearing())
+        if x or y:  # direction of travel: the way back is opposite to it (backing up -> it lies ahead)
+            self.departure['heading'] = wrap_deg(self.heading + math.degrees(math.atan2(y, x)))
+        if track_heading:
+            self.heading = wrap_deg(self.heading + theta * duration / 1000)
+        self.memory.add_motion({'x': x, 'y': y, 'theta': theta, 'duration_ms': duration, 'source': source})
+        if x or y:
+            self.frame = None  # translated away from the surveyed spot: scan_place to know where I am
+
     async def _move(self, x, theta, duration_ms, label):
-        await self.plan.skills.send({'action': 'move', 'x': x, 'y': 0.0, 'theta': theta, 'duration_ms': duration_ms,
-                                     'joints': None, 'cartesian': None}, label)
+        command = {'action': 'move', 'x': x, 'y': 0.0, 'theta': theta, 'duration_ms': duration_ms,
+                   'joints': None, 'cartesian': None}
+        await self.plan.skills.send(command, label)
         await self.runner.observe()
+        self.record_motion(command, label)  # turn_by tracks the heading itself (IMU or commanded)
 
     @property
     def yaw_sign(self):
@@ -214,17 +239,29 @@ class PlaceSkills:
         runner, memory = self.runner, self.memory
         heading0 = self.heading
         surveyed, images = [], []
-        for index, rel in enumerate(headings):
-            turn = await self.turn_by(rel - wrap_deg(self.heading - heading0))
+        self._scanning = True
+        try:
+            for index, rel in enumerate(headings):
+                surveyed.append(await self._survey_heading(index, rel, heading0, images))
+        finally:
+            self._scanning = False
+        return await self._finish_scan(heading0, surveyed, images)
+
+    async def _survey_heading(self, index, rel, heading0, images):
+        turn = await self.turn_by(rel - wrap_deg(self.heading - heading0))
+        front = self._front()
+        if front is None:
+            await self.runner.observe()
             front = self._front()
-            if front is None:
-                await runner.observe()
-                front = self._front()
-            surveyed.append({'rel_deg': round(wrap_deg(self.heading - heading0), 1), 'requested_rel_deg': rel,
-                             'turn': turn, 'imu_yaw_deg': imu_yaw(self._obs()), 'radar': radar_points(self._obs()),
-                             'observation_id': self._obs().get('observation_id'), 'front': front})
-            if front is not None:
-                images.append((f'HEADING {index} ({surveyed[-1]["rel_deg"]:+.0f} deg)', front[0], front[1]))
+        item = {'rel_deg': round(wrap_deg(self.heading - heading0), 1), 'requested_rel_deg': rel,
+                'turn': turn, 'imu_yaw_deg': imu_yaw(self._obs()), 'radar': radar_points(self._obs()),
+                'observation_id': self._obs().get('observation_id'), 'front': front}
+        if front is not None:
+            images.append((f'HEADING {index} ({item["rel_deg"]:+.0f} deg)', front[0], front[1]))
+        return item
+
+    async def _finish_scan(self, heading0, surveyed, images):
+        runner, memory = self.runner, self.memory
         arrival = self.departure
         describe = await self.plan.place_turn('describe', PlaceDescription, {
             'phase': 'SCAN_DESCRIBE',
@@ -239,11 +276,15 @@ class PlaceSkills:
             'description': describe.description,
             'features': [f.model_dump() for f in describe.features if f.heading_index < len(surveyed)],
             'options': [o.model_dump() for o in describe.options],
-            'objects': [o.model_dump() for o in describe.objects]})
+            'objects': [o.model_dump() for o in describe.objects],
+            'task_refs': [ref.strip() for ref in describe.task_refs if ref.strip()]})
         for i, s in enumerate(surveyed):
             if s['front'] is not None:
                 view['headings'][i]['frame'] = memory.save_frame(view['view_id'], i, s['front'][0])
-        came_from = memory.pending
+        # A departure only carries over within this episode; a robot moved between runs has no known approach.
+        came_from = memory.pending if memory.pending and memory.pending.get('run') == str(runner.record.path) else None
+        if memory.pending and came_from is None:
+            memory.pending = None
         current = {'description': view['description'], 'headings': view['headings'], 'features': view['features'],
                    'options': view['options'], 'objects': view['objects']}
         candidates, retrieval, comparison = [], None, []
@@ -282,7 +323,10 @@ class PlaceSkills:
         self._event('place_recognition', {**result, 'retrieved': [c['place_id'] for c in candidates],
                                           'retrieval_note': retrieval.note if retrieval else None,
                                           'comparison': comparison, 'transition_id': transition_id})
+        still = came_from is not None and transition_id is None and memory.resolve(result['place_id']) == came_from['place_id']
         return {'status': 'ok', 'view_id': view['view_id'], 'place_id': result['place_id'],
+                'names': [n['name'] for n in memory.places[result['place_id']].get('names', [])],
+                'still_at_departure': still,
                 'new_place': result['new_place'], 'merged': result['merged'], 'confident': result['confident'],
                 'posterior': result['posterior'], 'transition_id': transition_id,
                 'options': memory.graph_view()[result['place_id']]['options'], 'bearing_now_deg': self.current_bearing()}
@@ -295,7 +339,10 @@ class PlaceSkills:
         if option is None:
             return {'status': 'failed', 'error': f'Unknown option {option_id} at {place_id}'}
         turn = await self.turn_by(option['bearing_deg'] - self.current_bearing())
-        self.departure = {'place_id': self.memory.resolve(place_id), 'option_id': option_id, 'heading': self.heading}
+        if self.departure is None:  # no turn was needed, so nothing started the departure yet
+            self.departure = {'place_id': self.memory.resolve(place_id), 'option_id': None, 'heading': self.heading}
+            self.memory.depart(place_id, None, run=str(self.runner.record.path), bearing=self.current_bearing())
+        self.departure.update(option_id=option_id, heading=self.heading)
         self.memory.depart(place_id, option_id, run=str(self.runner.record.path))
         return {'status': 'ok', 'turn': turn, 'bearing_now_deg': self.current_bearing(), 'facing_option': option_id}
 
@@ -309,10 +356,11 @@ class PlaceSkills:
             if self.runner.actions >= self.runner.limits.max_actions:
                 outcome, reason = 'budget', 'no actions left'
                 break
-            await self.plan.skills.send({'action': 'move', 'x': step['x'], 'y': step['y'], 'theta': step['theta'],
-                                         'duration_ms': step['duration_ms'], 'joints': None, 'cartesian': None},
-                                        'traverse')
+            command = {'action': 'move', 'x': step['x'], 'y': step['y'], 'theta': step['theta'],
+                       'duration_ms': step['duration_ms'], 'joints': None, 'cartesian': None}
+            await self.plan.skills.send(command, 'traverse')
             await self.runner.observe()
+            self.record_motion(command, 'traverse')  # heading is settled from the IMU after the loop
             moves += 1
             travelled += math.hypot(step['x'], step['y']) * step['duration_ms'] / 1000
             turned += step['theta'] * step['duration_ms'] / 1000
@@ -345,6 +393,29 @@ class PlaceSkills:
                 **({'error': reason} if outcome not in ('stopped', 'blocked') else {}),
                 'next': 'scan_place to recognise where I arrived'}
 
+    async def _replay(self, transition):
+        """A free route is repeated as experienced: face the recorded departure bearing, then send the same
+        base commands in order (each one guarded); the arrival survey checks where it led."""
+        traversal = next((t for t in reversed(transition['traversals']) if t.get('motions')), None)
+        if traversal is None:
+            return {'status': 'failed', 'error': f"{transition['transition_id']} has no recorded motions"}
+        bearing = traversal.get('departure_bearing_deg')
+        if bearing is not None and self.current_bearing() is not None:
+            await self.turn_by(bearing - self.current_bearing())
+        for motion in traversal['motions']:
+            command = {'action': 'move', 'x': motion['x'], 'y': motion['y'], 'theta': motion['theta'],
+                       'duration_ms': motion['duration_ms'], 'joints': None, 'cartesian': None}
+            await self.plan.skills.send(command, 'replay')
+            await self.runner.observe()
+            self.record_motion(command, 'replay', track_heading=True)
+        self._event('place_replay', {'transition_id': transition['transition_id'], 'motions': len(traversal['motions'])})
+        return {'status': 'ok', 'replayed': len(traversal['motions'])}
+
+    def name_place(self, place_id, name):
+        if not self.memory.name_place(place_id, name, run=str(self.runner.record.path)):
+            return {'status': 'failed', 'error': f'Unknown place {place_id} or empty name'}
+        return {'status': 'ok', 'place_id': self.memory.resolve(place_id), 'names': self.memory.names()}
+
     async def goto_place(self, route, headings, step):
         """Follow a model-chosen chain of transitions; stop at the first unexpected arrival."""
         memory = self.memory
@@ -356,10 +427,13 @@ class PlaceSkills:
             if transition is None or memory.resolve(transition['from_place']) != here:
                 return {'status': 'failed', 'error': f'{transition_id} does not start at {here}', 'legs': legs}
             expected = memory.destination(transition)
-            turn = await self.turn_to(here, transition['option_id'])
-            if turn['status'] != 'ok':
-                return {**turn, 'legs': legs}
-            moved = await self.traverse(step)
+            if transition['option_id'] is None:
+                moved = await self._replay(transition)
+            else:
+                turn = await self.turn_to(here, transition['option_id'])
+                if turn['status'] != 'ok':
+                    return {**turn, 'legs': legs}
+                moved = await self.traverse(step)
             if moved['status'] != 'ok':
                 return {**moved, 'legs': legs}
             seen = await self.scan_place(headings)

@@ -1,0 +1,13 @@
+{
+  "instruction": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",
+  "robot_id": "kiwi-01",
+  "model": null,
+  "limits": {
+    "max_actions": 120,
+    "max_steps": 60,
+    "max_seconds": 1200.0
+  },
+  "execute": true,
+  "mode": "live",
+  "started_at": "2026-12-10T11:34:26.680306+00:00"
+}

@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 import time
 import unittest
@@ -255,6 +256,26 @@ class GuardTest(unittest.TestCase):
         self.assertEqual(self.client.handle(fresh)["error"], "action_cache_full")
         self.assertTrue(self.client.handle(command)["replayed"])
         self.assertEqual(len(self.robot.executions), 1)
+
+    def test_long_runs_keep_every_identity_but_only_recent_images(self):
+        guard = self.client.guard
+        guard.full_responses = 2
+        commands = []
+        for i in range(6):  # each command needs its own fresh observation lease
+            commands.append(self.command(action_id=f"step-{i}"))
+            self.assertEqual(self.client.handle(commands[-1])["status"], "completed")
+        self.assertEqual(len(self.robot.executions), 6)
+        latest = self.client.handle(commands[-1])
+        self.assertTrue(latest["replayed"])
+        self.assertIn("observation", latest, "a lost reply of a recent action still gets its images")
+        old = self.client.handle(commands[0])
+        self.assertTrue(old["replayed"])
+        self.assertNotIn("observation", old)
+        self.assertEqual(old["status"], "completed_without_observation")
+        self.assertEqual(old["observation_error"], "journal_compacted")
+        self.assertEqual(len(self.robot.executions), 6, "a compacted identity still never executes again")
+        sizes = [len(json.dumps(guard._cache[c["action_id"]][1])) for c in commands]
+        self.assertLess(max(sizes[:4]), min(sizes[4:]), "older entries are small")
 
     def test_wait_never_claims_motor_command(self):
         command = self.command(action="wait", x=0, duration_ms=0)

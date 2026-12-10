@@ -1,0 +1,15 @@
+{
+  "observation_id": "cf4d81d6-688e-4924-8cf6-a904207fea53",
+  "images": [
+    {
+      "label": "front",
+      "path": "observations/0094/image-00.jpg",
+      "mime_type": "image/jpeg"
+    },
+    {
+      "label": "wrist",
+      "path": "observations/0094/image-01.jpg",
+      "mime_type": "image/jpeg"
+    }
+  ]
+}

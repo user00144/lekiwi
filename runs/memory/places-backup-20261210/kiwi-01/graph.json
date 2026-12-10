@@ -1,0 +1,620 @@
+{
+  "version": 1,
+  "robot_id": "kiwi-01",
+  "places": {
+    "P01": {
+      "place_id": "P01",
+      "views": [
+        "V0001",
+        "V0002",
+        "V0003",
+        "V0004",
+        "V0005",
+        "V0006",
+        "V0007",
+        "V0008",
+        "V0009",
+        "V0010",
+        "V0011",
+        "V0012",
+        "V0013",
+        "V0014"
+      ],
+      "anchor_view": "V0001",
+      "summary": "A straight aisle of dark patterned carpet runs between tall white partitions toward a lower row of white panels. Clear support feet project into the aisle from both sides. A dark seam just right of center reaches the carpet at the crosswise panels, and the top of a gray chair back is visible above their right end. The leftward view shows the partition base and feet, with no clear passage around the corner from this position.",
+      "features": [
+        {
+          "feature_id": "P01.f1",
+          "feature": "Straight aisle between white partitions facing a crosswise white panel, with clear plastic feet visible along both sides.",
+          "bearing_deg": 0.0,
+          "view_id": "V0001"
+        },
+        {
+          "feature_id": "P01.f2",
+          "feature": "Corridor opening frames a tall light wood cabinet beside a white cubby shelf and pedestal fan.",
+          "bearing_deg": -134.9,
+          "view_id": "V0001"
+        },
+        {
+          "feature_id": "P01.f3",
+          "feature": "Faint curved scuff on the white panel above and to the left of a clear plastic foot.",
+          "bearing_deg": -91.0,
+          "view_id": "V0001"
+        },
+        {
+          "feature_id": "P01.f4",
+          "feature": "Straight aisle of dark patterned carpet between tall white partitions, facing a lower crosswise white panel.",
+          "bearing_deg": 6.0,
+          "view_id": "V0002"
+        },
+        {
+          "feature_id": "P01.f5",
+          "feature": "Narrow dark vertical seam near the right edge of the crosswise panel.",
+          "bearing_deg": 6.0,
+          "view_id": "V0002"
+        },
+        {
+          "feature_id": "P01.f6",
+          "feature": "Rows of clear plastic feet extending onto the carpet along both sides of the aisle.",
+          "bearing_deg": 6.0,
+          "view_id": "V0002"
+        },
+        {
+          "feature_id": "P01.f7",
+          "feature": "Straight aisle between tall white partitions facing a lower crosswise row of white panels.",
+          "bearing_deg": -2.0,
+          "view_id": "V0003"
+        },
+        {
+          "feature_id": "P01.f8",
+          "feature": "Narrow dark seam just right of center in the crosswise row, with a darker gap at carpet level.",
+          "bearing_deg": -1.7,
+          "view_id": "V0003"
+        },
+        {
+          "feature_id": "P01.f9",
+          "feature": "Two clear plastic support feet on the right-hand partition, one large in the foreground and one near its far edge.",
+          "bearing_deg": -26.5,
+          "view_id": "V0003"
+        },
+        {
+          "feature_id": "P01.f10",
+          "feature": "Low crosswise row of white panels with a narrow dark vertical seam that reaches the carpet.",
+          "bearing_deg": -8.4,
+          "view_id": "V0004"
+        },
+        {
+          "feature_id": "P01.f11",
+          "feature": "Far edge of the tall left partition with a clear support foot just before the carpet opens toward the crosswise panels.",
+          "bearing_deg": 49.1,
+          "view_id": "V0004"
+        },
+        {
+          "feature_id": "P01.f12",
+          "feature": "Clear plastic foot projecting from the tall right partition into the patterned carpet aisle.",
+          "bearing_deg": -8.4,
+          "view_id": "V0004"
+        },
+        {
+          "feature_id": "P01.f13",
+          "feature": "Low white panels across the aisle with a narrow vertical seam and a dark gap at carpet level.",
+          "bearing_deg": 1.2,
+          "view_id": "V0005"
+        },
+        {
+          "feature_id": "P01.f14",
+          "feature": "Tall left partition edge beside a clear foot, with an angled joint in the lower panels beyond it.",
+          "bearing_deg": 44.2,
+          "view_id": "V0005"
+        },
+        {
+          "feature_id": "P01.f15",
+          "feature": "Tall right partition ends closer to the robot than the crosswise row, with a broad clear foot projecting from its base.",
+          "bearing_deg": -43.8,
+          "view_id": "V0005"
+        },
+        {
+          "feature_id": "P01.f16",
+          "feature": "White wall with a brown wooden baseboard where the low crosswise panels end on the right.",
+          "bearing_deg": -43.5,
+          "view_id": "V0006"
+        },
+        {
+          "feature_id": "P01.f17",
+          "feature": "Narrow vertical seam reaching the carpet between the crosswise white panels.",
+          "bearing_deg": 0.0,
+          "view_id": "V0006"
+        },
+        {
+          "feature_id": "P01.f18",
+          "feature": "Dark overhang above the carpeted left bend, just beyond the tall partition edge.",
+          "bearing_deg": 73.1,
+          "view_id": "V0006"
+        },
+        {
+          "feature_id": "P01.f19",
+          "feature": "Tall white partitions flank a straight aisle ending at a lower crosswise row of white panels.",
+          "bearing_deg": 0.0,
+          "view_id": "V0007"
+        },
+        {
+          "feature_id": "P01.f20",
+          "feature": "A narrow dark vertical seam just right of center in the crosswise panels reaches carpet level.",
+          "bearing_deg": 0.0,
+          "view_id": "V0007"
+        },
+        {
+          "feature_id": "P01.f21",
+          "feature": "Rows of clear support feet project onto the patterned carpet from both sides of the aisle.",
+          "bearing_deg": 0.0,
+          "view_id": "V0007"
+        },
+        {
+          "feature_id": "P01.f22",
+          "feature": "A broad clear foot sits beside a vertical edge in the close right partition.",
+          "bearing_deg": -43.8,
+          "view_id": "V0007"
+        },
+        {
+          "feature_id": "P01.f23",
+          "feature": "Tall white partitions flank the patterned carpet aisle and frame a lower crosswise row of white panels.",
+          "bearing_deg": 5.0,
+          "view_id": "V0008"
+        },
+        {
+          "feature_id": "P01.f24",
+          "feature": "A narrow seam just right of center in the crosswise row has a small dark opening at carpet level.",
+          "bearing_deg": 5.0,
+          "view_id": "V0008"
+        },
+        {
+          "feature_id": "P01.f25",
+          "feature": "The right diagonal shows two clear support feet along the same white partition, with the nearer foot broad and prominent.",
+          "bearing_deg": -41.0,
+          "view_id": "V0008"
+        },
+        {
+          "feature_id": "P01.f26",
+          "feature": "A narrow vertical seam between two crosswise white panels opens into a dark gap at carpet level.",
+          "bearing_deg": -7.0,
+          "view_id": "V0009"
+        },
+        {
+          "feature_id": "P01.f27",
+          "feature": "Clear feet sit along the bottom of the low crosswise panels, beside a dark strip at floor level.",
+          "bearing_deg": -7.0,
+          "view_id": "V0009"
+        },
+        {
+          "feature_id": "P01.f28",
+          "feature": "The tall right partition tip and its clear support foot dominate the diagonal view.",
+          "bearing_deg": -42.0,
+          "view_id": "V0009"
+        },
+        {
+          "feature_id": "P01.f29",
+          "feature": "Narrow vertical seam between crosswise white panels with brown trim visible at the bottom.",
+          "bearing_deg": -1.0,
+          "view_id": "V0010"
+        },
+        {
+          "feature_id": "P01.f30",
+          "feature": "Clear support feet project from the base of the crosswise panels onto the dark patterned carpet.",
+          "bearing_deg": -1.0,
+          "view_id": "V0010"
+        },
+        {
+          "feature_id": "P01.f31",
+          "feature": "The rounded edge of the tall right partition cuts across the view of the lower crosswise panels.",
+          "bearing_deg": -28.6,
+          "view_id": "V0010"
+        },
+        {
+          "feature_id": "P01.f32",
+          "feature": "Narrow dark vertical seam just right of center in the lower crosswise panels.",
+          "bearing_deg": 4.0,
+          "view_id": "V0011"
+        },
+        {
+          "feature_id": "P01.f33",
+          "feature": "Tall white partitions frame the patterned carpet aisle, with rows of projecting clear support feet along both bases.",
+          "bearing_deg": 4.0,
+          "view_id": "V0011"
+        },
+        {
+          "feature_id": "P01.f34",
+          "feature": "Broad clear plastic foot beside the close vertical joint in the left partition.",
+          "bearing_deg": 53.0,
+          "view_id": "V0011"
+        },
+        {
+          "feature_id": "P01.f35",
+          "feature": "Dark vertical seam between the lower crosswise white panels, with a small dark gap at carpet level.",
+          "bearing_deg": 0.0,
+          "view_id": "V0012"
+        },
+        {
+          "feature_id": "P01.f36",
+          "feature": "Tall white partitions flank dark patterned carpet, with clear plastic support feet projecting from both sides.",
+          "bearing_deg": 0.0,
+          "view_id": "V0012"
+        },
+        {
+          "feature_id": "P01.f37",
+          "feature": "Broad clear foot beside a vertical joint in the left partition, followed by two smaller feet toward the corner.",
+          "bearing_deg": 24.3,
+          "view_id": "V0012"
+        },
+        {
+          "feature_id": "P01.f38",
+          "feature": "Narrow dark seam between the lower crosswise panels, widening slightly at carpet level.",
+          "bearing_deg": -3.0,
+          "view_id": "V0013"
+        },
+        {
+          "feature_id": "P01.f39",
+          "feature": "Tall white partitions flank the patterned carpet, with clear support feet projecting from both sides.",
+          "bearing_deg": -3.0,
+          "view_id": "V0013"
+        },
+        {
+          "feature_id": "P01.f40",
+          "feature": "A broad clear foot beside a vertical joint in the left partition, with two smaller feet receding toward the far corner.",
+          "bearing_deg": 45.0,
+          "view_id": "V0013"
+        },
+        {
+          "feature_id": "P01.f41",
+          "feature": "Narrow vertical seam with a dark gap at carpet level between the lower crosswise white panels.",
+          "bearing_deg": 0.6,
+          "view_id": "V0014"
+        },
+        {
+          "feature_id": "P01.f42",
+          "feature": "Tall white partitions on both sides of a patterned carpet aisle, with rows of clear support feet.",
+          "bearing_deg": 0.6,
+          "view_id": "V0014"
+        },
+        {
+          "feature_id": "P01.f43",
+          "feature": "Broad clear right partition foot in the foreground and a smaller foot near the far edge, where the tall panel overlaps the lower crosswise row.",
+          "bearing_deg": -42.8,
+          "view_id": "V0014"
+        }
+      ],
+      "options": [
+        {
+          "option_id": "P01.o1",
+          "bearing_deg": 0.0,
+          "descriptions": [
+            "Advance a short distance along the clear aisle center to improve the view of the corners. Stop well short of the crosswise panels and their feet.",
+            "The aisle center leads toward the crosswise panels. Confirm clearance in the near blind zone before advancing and stop well short of the panel feet.",
+            "The aisle center leads toward the crosswise panels. Confirm near-floor clearance before any advance and stop short of the panel feet."
+          ],
+          "evidence": [
+            "V0001:0",
+            "V0002:0",
+            "V0003:0",
+            "V0004:0",
+            "V0005:0",
+            "V0007:0",
+            "V0008:1",
+            "V0009:0",
+            "V0010:0",
+            "V0011:0",
+            "V0012:0",
+            "V0013:1",
+            "V0014:0"
+          ],
+          "status": "traversed",
+          "blocked": 0
+        },
+        {
+          "option_id": "P01.o2",
+          "bearing_deg": 178.7,
+          "descriptions": [
+            "Retrace the straight aisle toward the starting view after checking clearance for the turn and return path.",
+            "Retrace the aisle center toward the starting position after confirming clearance in the direction of travel.",
+            "Retrace the aisle center toward the starting position after checking turn clearance and viewing the route in that direction."
+          ],
+          "evidence": [
+            "V0001:1",
+            "V0005:1",
+            "V0006:2",
+            "V0008:0",
+            "V0009:1",
+            "V0010:1",
+            "V0011:1",
+            "V0012:1",
+            "V0013:0",
+            "V0014:1"
+          ],
+          "status": "inferred",
+          "blocked": 0
+        },
+        {
+          "option_id": "P01.o3",
+          "bearing_deg": -44.0,
+          "descriptions": [
+            "Approach the right alcove along the open carpet, keeping left of the projecting clear foot. Stop short of the sheet and cube for a clearer view."
+          ],
+          "evidence": [
+            "V0006:0"
+          ],
+          "status": "traversed",
+          "blocked": 0
+        },
+        {
+          "option_id": "P01.o4",
+          "bearing_deg": 50.0,
+          "descriptions": [
+            "Follow the open carpet toward the left bend, checking clearance beside the partition edge and its feet before rounding it."
+          ],
+          "evidence": [
+            "V0006:1"
+          ],
+          "status": "proposed",
+          "blocked": 0
+        }
+      ],
+      "created_at": "2026-12-10T10:43:19.604641+00:00"
+    }
+  },
+  "transitions": {
+    "T01": {
+      "transition_id": "T01",
+      "from_place": "P01",
+      "option_id": "P01.o1",
+      "destinations": {
+        "P01": 9
+      },
+      "traversals": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+          "at": "2026-12-10T11:06:29.211842+00:00",
+          "arrival_view": "V0002",
+          "arrived": "P01"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+          "at": "2026-12-10T11:10:13.311122+00:00",
+          "arrival_view": "V0005",
+          "arrived": "P01",
+          "moves": 4,
+          "commanded_m": 0.435,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": 1.4,
+          "side_notes": [
+            "The side partition ends are moving toward the image edges. Look for a passage when the floor beyond either edge comes into view.",
+            "The right support foot is now at the far edge of the image.",
+            "The right partition edge is nearly out of the forward view. The crosswise row still blocks straight-through travel.",
+            "The center seam is too narrow for the robot.",
+            "Check both directions along the crosswise panels for open carpet and projecting feet."
+          ],
+          "outcome": "stopped"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T110522Z-76ae5192",
+          "at": "2026-12-10T11:11:53.453235+00:00",
+          "arrival_view": "V0006",
+          "arrived": "P01",
+          "moves": 3,
+          "commanded_m": 0.284,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": 2.1,
+          "side_notes": [
+            "The right partition edge has slipped out of the forward view. Check for side clearance before turning.",
+            "The crosswise seam is too narrow to pass through.",
+            "Clear support feet project from the panel bases ahead."
+          ],
+          "outcome": "stopped"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+          "at": "2026-12-10T11:16:10.382917+00:00",
+          "arrival_view": "V0008",
+          "arrived": "P01",
+          "moves": 7,
+          "commanded_m": 0.546,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": 4.7,
+          "side_notes": [
+            "Clear support feet line both sides.",
+            "The right alcove is still out of view.",
+            "The nearest right support foot is out of view. Another projects into the aisle farther ahead.",
+            "The crosswise panels block straight-through travel.",
+            "Keep clear of the broad right support foot.",
+            "Stop short of the crosswise panels to check the right corner.",
+            "The nearest right support foot is at the edge of the image.",
+            "The near right support foot is almost out of frame. The farther foot remains visible.",
+            "The nearest right foot has nearly cleared the frame. The next right foot still marks the aisle edge.",
+            "The crosswise panels still close off the straight route.",
+            "A clear support foot projects from the right partition."
+          ],
+          "outcome": "stopped"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+          "at": "2026-12-10T11:19:44.715396+00:00",
+          "arrival_view": "V0009",
+          "arrived": "P01",
+          "moves": 10,
+          "commanded_m": 0.434,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": 1.9,
+          "side_notes": [
+            "The right partition still hides the alcove.",
+            "The crosswise panels still block straight-through travel.",
+            "The right alcove floor is still hidden.",
+            "The end of the right partition is becoming more distinct.",
+            "The right partition edge is more exposed, but still hides the alcove floor.",
+            "The right support foot is nearly out of frame.",
+            "A gray chair back is visible above the crosswise panels.",
+            "The projecting right foot is out of frame.",
+            "Stay left of the partition tip until the carpet beyond it is visible.",
+            "The right partition tip is near the edge of the view.",
+            "More of the chair back is visible above the crosswise panels.",
+            "The right partition tip is close.",
+            "A gray chair back is visible above the crosswise panels."
+          ],
+          "outcome": "stopped"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+          "at": "2026-12-10T11:21:07.070005+00:00",
+          "arrival_view": "V0010",
+          "arrived": "P01",
+          "moves": 2,
+          "commanded_m": 0.1,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": 0.3,
+          "side_notes": [
+            "A white sliver is visible on the carpet at the far right.",
+            "Keep clear of the crosswise panels and their support feet.",
+            "The narrow seam ahead is impassable.",
+            "Clear support feet project from the crosswise panels."
+          ],
+          "outcome": "stopped"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T112703Z-eaef9c76",
+          "at": "2026-12-10T11:29:37.664078+00:00",
+          "arrival_view": "V0011",
+          "arrived": "P01"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+          "at": "2026-12-10T11:36:37.494266+00:00",
+          "arrival_view": "V0012",
+          "arrived": "P01"
+        },
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
+          "at": "2026-12-10T11:38:02.271400+00:00",
+          "arrival_view": "V0013",
+          "arrived": "P01",
+          "moves": 3,
+          "commanded_m": 0.165,
+          "commanded_turn_deg": 0.0,
+          "yaw_change_deg": -3.4,
+          "side_notes": [
+            "Keep between the projecting feet.",
+            "The crosswise panels remain the forward limit.",
+            "The left opening is still hidden.",
+            "Stay between the projecting feet and stop short of the crosswise panels.",
+            "The front image shows clear center carpet beyond the camera’s near blind zone.",
+            "The left partition tip is more exposed, but the floor around it is still hidden."
+          ],
+          "outcome": "stopped"
+        }
+      ],
+      "hypothesis": false,
+      "entry_option_id": "P01.o2"
+    },
+    "T02": {
+      "transition_id": "T02",
+      "from_place": "P01",
+      "option_id": "P01.o2",
+      "destinations": {
+        "P01": 0
+      },
+      "traversals": [],
+      "hypothesis": true,
+      "inferred_from": "T01"
+    },
+    "T03": {
+      "transition_id": "T03",
+      "from_place": "P01",
+      "option_id": "P01.o3",
+      "destinations": {
+        "P01": 1
+      },
+      "traversals": [
+        {
+          "run": "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
+          "at": "2026-12-10T11:14:47.721473+00:00",
+          "arrival_view": "V0007",
+          "arrived": "P01"
+        }
+      ],
+      "hypothesis": false,
+      "entry_option_id": null
+    }
+  },
+  "objects": {
+    "O01": {
+      "object_id": "O01",
+      "description": "Loose black cable looped across the carpet at the room opening.",
+      "place_id": "P01",
+      "views": [
+        "V0001"
+      ],
+      "seen": 1,
+      "last_seen": "2026-12-10T10:43:19.605516+00:00"
+    },
+    "O02": {
+      "object_id": "O02",
+      "description": "Black rolling office chair beside the opening.",
+      "place_id": "P01",
+      "views": [
+        "V0001"
+      ],
+      "seen": 1,
+      "last_seen": "2026-12-10T10:43:19.605530+00:00"
+    },
+    "O03": {
+      "object_id": "O03",
+      "description": "White pedestal fan in front of the cubby shelves.",
+      "place_id": "P01",
+      "views": [
+        "V0001"
+      ],
+      "seen": 1,
+      "last_seen": "2026-12-10T10:43:19.605538+00:00"
+    },
+    "O04": {
+      "object_id": "O04",
+      "description": "Top of a gray chair back visible above the right end of the crosswise panels.",
+      "place_id": "P01",
+      "views": [
+        "V0005",
+        "V0009",
+        "V0010",
+        "V0011",
+        "V0012",
+        "V0013",
+        "V0014"
+      ],
+      "seen": 7,
+      "last_seen": "2026-12-10T11:38:53.869299+00:00"
+    },
+    "O05": {
+      "object_id": "O05",
+      "description": "Small dark cube with a light top on the carpet near the brown baseboard, to the right of the white sheet.",
+      "place_id": "P01",
+      "views": [
+        "V0006"
+      ],
+      "seen": 1,
+      "last_seen": "2026-12-10T11:11:53.449515+00:00"
+    },
+    "O06": {
+      "object_id": "O06",
+      "description": "White sheet lying flat on the carpet beside the cube. Its markings are too small to read from here.",
+      "place_id": "P01",
+      "views": [
+        "V0006",
+        "V0010"
+      ],
+      "seen": 2,
+      "last_seen": "2026-12-10T11:21:07.065271+00:00"
+    }
+  },
+  "counters": {
+    "P": 1,
+    "O": 6,
+    "T": 3,
+    "V": 14,
+    "R": 14
+  }
+}

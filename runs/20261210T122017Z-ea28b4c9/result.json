@@ -1,0 +1,71 @@
+{
+  "status": "blocked",
+  "detail": "The cube remains unfetched. The elbow is outside its calibrated range (97.89° with an upper limit of 94.46°), so the host reports that Cartesian motion is unavailable. The earlier attempt at place B was blocked when the host rejected homing under the same condition. Fetching the cube requires operator-assisted arm recovery and a fresh observation confirming valid calibration and available Cartesian motion.",
+  "robot_id": "kiwi-01",
+  "task": "Without bumping into any walls, fetch the cube from place B and bring it back to where you started.",
+  "steps": 1,
+  "action_attempts": 0,
+  "observations": 1,
+  "elapsed_s": 11.266,
+  "completion_claim": null,
+  "physical_success_verified": false,
+  "rejection_feedback": null,
+  "motion_failure_feedback": null,
+  "reconciliation_attempts": 0,
+  "pending_action_id": null,
+  "automatic_resume": false,
+  "run_dir": "/home/irslab/Documents/dev/lekiwi/runs/20261210T122017Z-ea28b4c9",
+  "loop": "plan-act",
+  "attempts": [],
+  "located_objects": {},
+  "memory": {
+    "verification": {
+      "verify_confirmed": false,
+      "executed_skills": false,
+      "no_unresolved_motion_failure": true,
+      "expected_gripper_state": null,
+      "gripper_percent": 26.547,
+      "passed": false
+    },
+    "hypotheses": [],
+    "ledger": {
+      "recorded": [],
+      "resolved": []
+    },
+    "reuse": {},
+    "library": {
+      "skipped": "episode success not verified",
+      "verification": {
+        "verify_confirmed": false,
+        "executed_skills": false,
+        "no_unresolved_motion_failure": true,
+        "expected_gripper_state": null,
+        "gripper_percent": 26.547,
+        "passed": false
+      }
+    },
+    "frozen": false,
+    "body": {
+      "drive": {
+        "gain": 0.768,
+        "spread": 0.17,
+        "samples": 20,
+        "ready": true,
+        "meaning": "measured base travel / commanded speed*time (1.0 = exact); from object shifts between locate calls around base moves"
+      },
+      "locate_offset": {
+        "offset_m": null,
+        "samples": 0,
+        "ready": false,
+        "applied_to_locate": false,
+        "meaning": "released position (arm FK) minus later locate of the same object"
+      }
+    },
+    "places": {
+      "places": 1,
+      "transitions": 0,
+      "frontier": 4,
+      "contradictions": 0
+    }
+  }
+}
