@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from harness.episode import EpisodeLimits, EpisodeRunner
+from harness.episode import DECISION_ATTEMPTS, EpisodeLimits, EpisodeRunner
 from harness.episode_runtime import CodexPlanner, isolated_planner_config, run_episode
 from harness.tools import RobotTools
 
@@ -150,8 +150,10 @@ class EpisodeTest(unittest.IsolatedAsyncioTestCase):
             output = decision(context, 'execute')
             output['command']['duration_ms'] = True
             return output
-        result = await self.run_episode(ScriptedPlanner(invalid))
+        # A malformed answer is returned to the model; repeated malformed answers stop without dispatch.
+        result = await self.run_episode(ScriptedPlanner(*([invalid] * DECISION_ATTEMPTS)))
         self.assertEqual(result['status'], 'invalid_decision')
+        self.assertEqual(result['steps'], DECISION_ATTEMPTS)
         self.assertEqual(self.tools.calls, [])
 
     async def test_stale_decision_reobserves_without_sending(self):

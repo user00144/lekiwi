@@ -130,6 +130,17 @@ class EpisodeLimits:
             raise ValueError('Time budget must be positive and finite')
 
 
+# Retries for errors that are safe to retry (see EpisodeRunner.observe / _dispatch / decision turns).
+OBSERVE_ATTEMPTS = 6            # observe is read-only: wait for a robot that is not connected yet / a transient error
+EXECUTE_RESEND_ATTEMPTS = 6     # resend the SAME action_id: the runtime replays its stored result, never runs it twice
+DECISION_ATTEMPTS = 3           # a malformed model answer is returned to the model with the validation error
+RETRY_BACKOFF_S = (0.5, 1.0, 2.0, 4.0, 4.0)
+
+
+def backoff(attempt):
+    return RETRY_BACKOFF_S[min(attempt - 1, len(RETRY_BACKOFF_S) - 1)]
+
+
 class EpisodeStopped(Exception):
     def __init__(self, reason, detail=''):
         super().__init__(detail or reason)
@@ -405,13 +416,25 @@ class EpisodeRunner:
                 self.clock() - self.received_at < self.packet['action_context']['max_age_s'])
 
     async def observe(self):
+        """Read-only, so transient failures (robot not connected yet, relay timeout) are retried with backoff."""
         previous_id = self.packet['observation']['observation_id'] if self.packet else None
-        async with self.phase('observe', previous_observation_id=previous_id) as phase:
-            packet, images = decode_content(await self.bounded(lambda: self.tools.observe(self.robot_id)))
-            if packet.get('status') != 'ok':
-                raise EpisodeStopped('observation_failed', str(packet.get('error', packet.get('status'))))
-            self._accept_observation(packet, images, previous_id=previous_id)
-            phase['observation_id'] = self.packet['observation']['observation_id']
+        for attempt in range(1, OBSERVE_ATTEMPTS + 1):
+            try:
+                async with self.phase('observe', previous_observation_id=previous_id, attempt=attempt) as phase:
+                    packet, images = decode_content(await self.bounded(lambda: self.tools.observe(self.robot_id)))
+                    if packet.get('status') != 'ok':
+                        raise EpisodeStopped('observation_failed', str(packet.get('error', packet.get('status'))))
+                    self._accept_observation(packet, images, previous_id=previous_id)
+                    phase['observation_id'] = self.packet['observation']['observation_id']
+                    return
+            except (EpisodeStopped, RuntimeError, TimeoutError, OSError, ValueError) as exc:
+                transient = not isinstance(exc, EpisodeStopped) or exc.reason == 'observation_failed'
+                wait = backoff(attempt)
+                if not transient or attempt == OBSERVE_ATTEMPTS or self.remaining() <= wait:
+                    raise
+                self.record.event('observe_retry', {'attempt': attempt, 'error': f'{type(exc).__name__}: {exc}'[:500],
+                                                    'retry_in_s': wait})
+                await asyncio.sleep(wait)
 
     def _context(self):
         return {
@@ -434,6 +457,32 @@ class EpisodeRunner:
                        'seconds_remaining': max(0, round(self.remaining(), 2))},
         }
 
+    async def _decide_step(self, context, image_input):
+        """One decision; a malformed answer (nothing executed) goes back to the model with the validation error."""
+        for attempt in range(1, DECISION_ATTEMPTS + 1):
+            try:
+                async with self.phase('planning', step=self.steps + 1,
+                                      observation_id=self.packet['observation']['observation_id']):
+                    raw = await self.bounded(lambda: self.planner.decide(context, image_input))
+                    self.steps += 1
+                    try:
+                        decision = Decision.model_validate(raw)
+                        if decision.command is not None:
+                            decision.command.request()
+                    except ValueError as exc:
+                        raise EpisodeStopped('invalid_decision', str(exc)) from exc
+                    self.record.event('decision', decision.model_dump())
+                    return decision
+            except EpisodeStopped as stopped:
+                if (stopped.reason != 'invalid_decision' or attempt == DECISION_ATTEMPTS
+                        or self.steps >= self.limits.max_steps):
+                    raise
+                self.record.event('decision_rejected', {'reason': 'invalid_decision', 'attempt': attempt,
+                                                        'error': stopped.detail[:2000]})
+                context = {**context, 'previous_answer_error': (
+                    'Your previous answer did not match the schema and was not executed: '
+                    + stopped.detail[:1500] + ' Answer again with a valid decision.')}
+
     async def run(self):
         reason, detail = 'host_error', ''
         try:
@@ -449,17 +498,7 @@ class EpisodeRunner:
                 image_input = [('CURRENT ' + name, data, mime) for name, data, mime in self.images]
                 image_input += [('BEFORE LAST MOTION ' + name, data, mime)
                                 for name, data, mime in self.before_images]
-                async with self.phase('planning', step=self.steps + 1,
-                                      observation_id=self.packet['observation']['observation_id']):
-                    raw = await self.bounded(lambda: self.planner.decide(context, image_input))
-                    self.steps += 1
-                    try:
-                        decision = Decision.model_validate(raw)
-                        if decision.command is not None:
-                            decision.command.request()
-                    except ValueError as exc:
-                        raise EpisodeStopped('invalid_decision', str(exc)) from exc
-                    self.record.event('decision', decision.model_dump())
+                decision = await self._decide_step(context, image_input)
                 self.check_time()
                 if decision.robot_id != self.robot_id:
                     raise EpisodeStopped('invalid_decision', 'Decision targets another robot')
@@ -527,6 +566,43 @@ class EpisodeRunner:
         atomic_json(self.record.path / 'result.json', result)
         return result
 
+    async def _dispatch(self, arguments):
+        """Send one guarded command; while its outcome is unknown, ask again with the SAME action_id.
+
+        The runtime journals every action_id before side effects and answers a repeated identical request with
+        the stored result (``replayed``), so a resend can never move the robot twice: it either returns what
+        happened or, if the first request never arrived, runs the command once. A runtime restart changes
+        runtime_id and the resend is rejected before dispatch."""
+        action_id = arguments['action_id']
+        packet, images, failure = {}, [], None
+        for attempt in range(1, EXECUTE_RESEND_ATTEMPTS + 1):
+            try:
+                packet, images = decode_content(await self.bounded(lambda: self.tools.execute(self.robot_id, **arguments)))
+                failure = None
+            except (RuntimeError, TimeoutError, OSError, ValueError) as exc:
+                if isinstance(exc, TimeoutError) and self.remaining() <= 0:
+                    raise
+                failure = exc
+                packet, images = {'status': 'error', 'error': f'{type(exc).__name__}: {exc}'[:1000]}, []
+            execution = packet.get('execution')
+            if isinstance(execution, dict) and execution.get('action_id') != action_id:
+                return packet, images  # a reply for another action is a protocol fault, not a lost reply
+            known = isinstance(execution, dict) and packet.get('error') != 'execution_in_progress'
+            if known:
+                if attempt > 1:
+                    self.record.event('action_resend_resolved', {'action_id': action_id, 'attempts': attempt,
+                                                                 'replayed': bool(packet.get('replayed'))})
+                return packet, images
+            wait = backoff(attempt)
+            if attempt == EXECUTE_RESEND_ATTEMPTS or self.remaining() <= wait:
+                break
+            self.record.event('action_resend', {'action_id': action_id, 'attempt': attempt, 'retry_in_s': wait,
+                                                'error': str(packet.get('error', packet.get('status')))[:500]})
+            await asyncio.sleep(wait)
+        if failure is not None:
+            raise failure  # never got any reply: the transport error stands
+        return packet, images
+
     async def execute(self, decision):
         if self.actions >= self.limits.max_actions:
             raise EpisodeStopped('budget_actions')
@@ -571,15 +647,16 @@ class EpisodeRunner:
         self.in_flight = action_id
         async with self.phase('action', action_id=action_id, observation_id=decision.observation_id,
                               action_attempt=self.actions, transport_status='pending') as phase:
-            content = await self.bounded(lambda: self.tools.execute(self.robot_id, **arguments))
+            packet, images = await self._dispatch(arguments)
             phase['transport_status'] = 'completed'
-            packet, images = decode_content(content)
             self.record.event('action_result', {'action_id': action_id, 'packet': packet})
             phase['result_status'] = packet.get('status')
             phase['result_error'] = packet.get('error') or packet.get('observation_error')
             execution = packet.get('execution')
             if not isinstance(execution, dict) or execution.get('action_id') != action_id:
-                raise EpisodeStopped('uncertain_execution', 'Missing or mismatched execution action_id')
+                raise EpisodeStopped('uncertain_execution', (
+                    f'Outcome still unknown after {EXECUTE_RESEND_ATTEMPTS} requests with the same action_id '
+                    f'({str(packet.get("error", packet.get("status")))[:300]})'))
             status, sent = packet.get('status'), execution.get('command_sent')
             phase['execution_outcome'], phase['command_sent'] = execution.get('outcome'), sent
             safe_rejection = status == 'rejected' and sent is False and execution.get('outcome') == 'rejected'
@@ -591,6 +668,10 @@ class EpisodeRunner:
             stopped = (status in ('stopped', 'stopped_without_observation')
                        and self._verified_monitor_stop(packet, action_id, command))
             if not safe_rejection and not confirmed and not incomplete and not warning and not stopped:
+                if execution.get('outcome') == 'uncertain_execution':
+                    raise EpisodeStopped('uncertain_execution', (
+                        'The runtime stopped itself after a driver error and needs a restart: '
+                        f'{str(packet.get("error"))[:400]}'))
                 raise EpisodeStopped('uncertain_execution', f'Execution {status}: observation or result not confirmed')
             if confirmed and self.recovery_constraints is not None and execution.get('arm_reached') is not True:
                 raise EpisodeStopped('uncertain_execution', 'Revised arm motion has no confirmed joint arrival')

@@ -37,12 +37,16 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .episode import EpisodeLimits, EpisodeRunner, EpisodeStopped, MCPRobotTools, atomic_json
+from .episode import DECISION_ATTEMPTS, EpisodeLimits, EpisodeRunner, EpisodeStopped, MCPRobotTools, atomic_json
 from .memory import (INFRASTRUCTURE_STOPS, EmbodimentMemory, FailureLedger, MemoryTracker, ReflectionMemory,
                      SkillLibrary, camera_key, failure_signature)
+from .place_memory import PlaceMemory
+from .place_skills import PlaceComparison, PlaceDescription, PlaceRetrieval, PlaceSkills, TraverseCheck
 from .skills import SkillFailed, Skills
 
-SKILLS = ('locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe')
+SKILLS = ('locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
+          'scan_place', 'turn_to', 'traverse', 'goto_place')
+PLACE_TOOLS = ('scan_place', 'turn_to', 'traverse', 'goto_place')
 DEFAULT_LIMITS = EpisodeLimits(max_actions=120, max_steps=60, max_seconds=1200)
 EXPERIENCE_RECALL = 30
 
@@ -51,7 +55,8 @@ EXPERIENCE_RECALL = 30
 class PlanStep(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
     step: str = Field(min_length=1, max_length=300)
-    skill: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe']
+    skill: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
+                   'scan_place', 'turn_to', 'traverse', 'goto_place']
     success_check: str = Field(max_length=300)
 
 
@@ -171,7 +176,8 @@ class ActDecision(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True, allow_inf_nan=False)
     robot_id: str
     observation_id: str
-    tool: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe', 'done', 'failed']
+    tool: Literal['locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
+                  'scan_place', 'turn_to', 'traverse', 'goto_place', 'done', 'failed']
     reason: str = Field(min_length=1, max_length=800)
     expected: str = Field(max_length=400)
     lesson: str = Field(max_length=600)
@@ -186,10 +192,24 @@ class ActDecision(BaseModel):
     approach: Literal['grasp', 'free'] | None
     gripper_percent: float | None
     drive: DriveArgs | None
+    # place-memory skills (host default None so older scripted decisions stay valid)
+    headings: list[float] | None = Field(default=None, min_length=1, max_length=12)
+    place_id: str | None = Field(default=None, max_length=16)
+    option_id: str | None = Field(default=None, max_length=32)
+    route: list[str] | None = Field(default=None, min_length=1, max_length=40)
 
     @model_validator(mode='after')
     def arguments_match_tool(self):
         tool = self.tool
+        if tool == 'scan_place' and (not self.headings or not all(-360 <= h <= 360 for h in self.headings)):
+            raise ValueError('scan_place needs headings: 1-12 angles in -360..360 deg')
+        if tool == 'turn_to' and (not self.place_id or not self.option_id):
+            raise ValueError('turn_to needs place_id and option_id')
+        if tool == 'traverse' and self.drive is None:
+            raise ValueError('traverse needs drive: the forward step {x, y, theta, duration_ms}')
+        if tool == 'goto_place' and (not self.route or not self.headings or self.drive is None):
+            raise ValueError('goto_place needs route (transition ids), headings for each arrival scan and drive '
+                             '(the step used to move along each route)')
         if tool == 'locate' and (not self.label or self.bbox_px is None):
             raise ValueError('locate needs label and bbox_px')
         if tool in ('pick', 'place', 'move_to') and self.xyz_m is None:
@@ -207,7 +227,9 @@ class ActDecision(BaseModel):
 
     def arguments(self):
         names = {'locate': ('label', 'bbox_px'), 'pick': ('xyz_m',), 'place': ('xyz_m',),
-                 'move_to': ('xyz_m', 'approach'), 'gripper': ('gripper_percent',), 'drive': ('drive',)}
+                 'move_to': ('xyz_m', 'approach'), 'gripper': ('gripper_percent',), 'drive': ('drive',),
+                 'scan_place': ('headings',), 'turn_to': ('place_id', 'option_id'), 'traverse': ('drive',),
+                 'goto_place': ('route', 'headings', 'drive')}
         return {name: (value.model_dump() if isinstance(value, BaseModel) else value)
                 for name in names.get(self.tool, ()) for value in (getattr(self, name),)}
 
@@ -259,8 +281,12 @@ class ExperienceStore:
 class PlanActRunner:
     def __init__(self, runner: EpisodeRunner, planner, skills: Skills, camera=None, experience=None, *,
                  max_replans=3, library: SkillLibrary | None = None, embodiment: EmbodimentMemory | None = None,
-                 ledger: FailureLedger | None = None, reflections: ReflectionMemory | None = None):
+                 ledger: FailureLedger | None = None, reflections: ReflectionMemory | None = None,
+                 places: PlaceMemory | None = None):
         self.runner, self.planner, self.skills, self.camera = runner, planner, skills, camera
+        self.places = places  # experiential place memory (graph updated in real time by the place skills)
+        self.place_skills = PlaceSkills(self, places) if places is not None else None
+        self.places_seen = []
         self.experience = experience
         self.max_replans = max_replans
         self.located = {}
@@ -341,7 +367,21 @@ class PlanActRunner:
         return {'phase': phase, 'robot_id': self.runner.robot_id, 'observation_id': self._observation_id(),
                 'task': self.runner.instruction, 'arm': self._arm(), 'located_objects': self.located,
                 'camera': self._camera_info(), 'skills': self._skill_info(), 'body': self._body(),
-                'budget': self._budget(), 'observation': self.runner.packet['observation'], **extra}
+                'budget': self._budget(), 'observation': self.runner.packet['observation'],
+                'places': self._places_view(), **extra}
+
+    def _places_view(self):
+        if getattr(self, 'places', None) is None:
+            return None
+        return self.places.summary(self.place_skills.location())
+
+    async def place_turn(self, kind, model, context, images):
+        """A model turn inside a place skill (describe / compare / traverse_check); counts as a decision."""
+        full = {'robot_id': self.runner.robot_id, 'task': self.runner.instruction,
+                'observation_id': self._observation_id(), **context}
+        decision = await self._decide(kind, model, full, images=images)
+        self.runner.record.event('place_turn', {'kind': kind, 'answer': decision.model_dump()})
+        return decision
 
     def _apply(self, ids):
         """Keep only recalled library entry ids; returns the ids and their GUI/event view."""
@@ -358,19 +398,32 @@ class PlanActRunner:
         if runner.steps >= runner.limits.max_steps:
             raise EpisodeStopped('budget_steps')
         images = self._images() if images is None else images
-        async with runner.phase('planning', step=runner.steps + 1, kind=kind,
-                                observation_id=self._observation_id()):
-            raw = await runner.bounded(lambda: getattr(self.planner, kind)(context, images))
-            runner.steps += 1
+        for attempt in range(1, DECISION_ATTEMPTS + 1):
             try:
-                decision = model.model_validate(raw)
-            except ValueError as exc:
-                if not soft:
-                    raise EpisodeStopped('invalid_decision', str(exc)) from exc
-                # An invalid skill request sends nothing; return the error for one correction.
-                runner.record.event('decision_rejected', {'reason': 'invalid_decision', 'error': str(exc)[:2000]})
-                self.last_result = {'status': 'not_run', 'error': 'Invalid decision: ' + str(exc)[:1000]}
-                return None
+                async with runner.phase('planning', step=runner.steps + 1, kind=kind,
+                                        observation_id=self._observation_id()):
+                    raw = await runner.bounded(lambda: getattr(self.planner, kind)(context, images))
+                    runner.steps += 1
+                    try:
+                        decision = model.model_validate(raw)
+                    except ValueError as exc:
+                        raise EpisodeStopped('invalid_decision', str(exc)) from exc
+                break
+            except EpisodeStopped as stopped:
+                if stopped.reason != 'invalid_decision':
+                    raise
+                runner.record.event('decision_rejected', {'reason': 'invalid_decision', 'kind': kind,
+                                                          'attempt': attempt, 'error': stopped.detail[:2000]})
+                if soft:
+                    # An invalid skill request sends nothing; return the error for one correction.
+                    self.last_result = {'status': 'not_run', 'error': 'Invalid decision: ' + stopped.detail[:1000]}
+                    return None
+                if attempt == DECISION_ATTEMPTS or runner.steps >= runner.limits.max_steps:
+                    raise
+                # Nothing was executed: show the model its validation error and ask again.
+                context = {**context, 'previous_answer_error': (
+                    'Your previous answer did not match the schema and was not used: ' + stopped.detail[:1500]
+                    + ' Answer this turn again with a valid object.')}
         if decision.robot_id != runner.robot_id:
             raise EpisodeStopped('invalid_decision', 'Decision targets another robot')
         return decision
@@ -420,7 +473,8 @@ class PlanActRunner:
     def _memory_catalog(self):
         return {'reflections': self.reflections.catalog() if self.reflections is not None else [],
                 'failure_ledger': self.ledger.catalog() if self.ledger is not None else [],
-                'skill_library': self.library.catalog() if self.library is not None else []}
+                'skill_library': self.library.catalog() if self.library is not None else [],
+                'places': self.places.catalog() if getattr(self, 'places', None) is not None else []}
 
     def _take_recall(self, recall):
         """Keep picks of known ids and make them this episode's recalled memory (ACTION/REFLECT use it too)."""
@@ -435,6 +489,8 @@ class PlanActRunner:
             self.ledger_seen = self.ledger.pick([i for i in ids if i.startswith('F')])
         if self.library is not None:
             self.recalled = self.library.pick([i for i in ids if i.startswith('S')])
+        if getattr(self, 'places', None) is not None:
+            self.places_seen = self.places.pick([i for i in ids if i[:1] in ('P', 'T', 'O')])
         self.runner.record.event('decision', {
             'tool': 'recall', 'phase': 'recall', 'attempt': len(self.attempts) + 1, 'reason': recall.note,
             'expected': '', 'evidence': '', 'feedback': 'progress', 'plan': [], 'command': None, 'recall': picks,
@@ -446,6 +502,7 @@ class PlanActRunner:
         content = {entry['id']: entry['text'] for entry in self.reflections_seen}
         content.update({item['id']: item for item in self.ledger_seen})
         content.update({item['id']: item for item in self.recalled})
+        content.update({item['id']: item for item in getattr(self, 'places_seen', [])})
         return [{**pick, 'content': content.get(pick['id'])} for pick in picks]
 
     def _plan_event(self, decision, *, phase):
@@ -516,7 +573,9 @@ class PlanActRunner:
                            'xyz_m', 'xyz_m_raw', 'locate_offset_applied', 'reachable', 'object_between_jaws_likely',
                            'gripper_after_close', 'grasp_fk_xyz_m', 'release_fk_xyz_m', 'arm_xyz_m',
                            'in_calibrated_region', 'drive_measurement', 'locate_measurement',
-                           'failed_step', 'monitor_stop')
+                           'failed_step', 'monitor_stop', 'place_id', 'new_place', 'merged', 'confident', 'posterior',
+                           'transition_id', 'bearing_now_deg', 'options', 'turn', 'travel', 'legs', 'location',
+                           'facing_option', 'reason')
                            if key in result}}
             self.history.append(compact)
             self.runner.record.event('skill_result', compact)  # shown under the decision in the GUI
@@ -722,6 +781,8 @@ class PlanActRunner:
                 result.update(await skills.home())
             elif tool == 'gripper':
                 await skills.gripper(decision.gripper_percent)
+            elif tool in PLACE_TOOLS:
+                result.update(await self.place_skill(decision))
             elif tool == 'drive':
                 drive = decision.drive
                 await skills.send({'action': 'move', 'x': drive.x, 'y': drive.y, 'theta': drive.theta,
@@ -744,6 +805,22 @@ class PlanActRunner:
         result['primitives'] = skills.log[-6:]
         result['observation_id'] = self._observation_id()
         return result
+
+    async def place_skill(self, decision):
+        if self.place_skills is None:
+            return {'status': 'failed', 'error': 'Place memory is not configured for this episode'}
+        skills, tool = self.place_skills, decision.tool
+        if tool == 'scan_place':
+            outcome = await skills.scan_place(decision.headings)
+        elif tool == 'turn_to':
+            outcome = await skills.turn_to(decision.place_id, decision.option_id)
+        elif tool == 'traverse':
+            outcome = await skills.traverse(decision.drive.model_dump())
+        else:
+            outcome = await skills.goto_place(decision.route, decision.headings, decision.drive.model_dump())
+        for item in self.located.values():
+            item['stale'] = 'base moved after this was located; locate again'
+        return outcome
 
     def locate(self, label, bbox):
         if self.camera is None:
@@ -1011,6 +1088,11 @@ class PlanActRunner:
             if self.embodiment is not None:
                 self.embodiment.save()
                 update['body'] = self._body()
+            if getattr(self, 'places', None) is not None:
+                self.places.save()
+                update['places'] = {'places': len(self.places.places), 'transitions': len(self.places.transitions),
+                                    'frontier': len(self.places.frontier()),
+                                    'contradictions': len(self.places.contradictions)}
             self.runner.record.event('memory_update', update)
         except Exception as exc:  # memory must never turn a known motion result into an error
             update['error'] = f'{type(exc).__name__}: {exc}'
@@ -1142,12 +1224,62 @@ Never claim success without visible or measured evidence. Gripper closure alone 
 '''
 
 
+PLACE_POLICY = """
+Place memory (context field "places"; null = this episode has no place memory). It holds places the robot
+surveyed itself, kept short here: counts, current (where the last scan_place recognised the robot, with
+bearing_now_deg; null after moving, so scan_place again before turn_to), here_options (movement options of the
+current place: directions you proposed the robot could move in, as bearings in that place's own frame, and where
+each led), frontier (options never moved through), routes ("T#: place option -> place", times traversed and
+reliability; "inferred" = the way back of a traversal, not yet moved through), objects, unresolved recognitions
+and contradictions. Full content of a place (P#), route (T#) or object (O#) comes through RECALL. Decide yourself
+how to use, check or grow this memory for the task; when the task needs a place or object that memory does not
+hold, these skills grow it:
+- scan_place {headings:[deg,...]}: the host turns to each heading (CCW degrees relative to the facing at the start
+  of the scan; you choose how many and which) and takes a front image at each. You then describe the place
+  (SCAN_DESCRIBE), choose which remembered places it could be (PLACE_RETRIEVE) and compare it with them
+  (PLACE_COMPARE). Result: place_id (known or new), confident, posterior, options. Memory is updated at once.
+- turn_to {place_id, option_id}: face an option of the place where the robot was just recognised. The result
+  reports the measured turn and its residual; turn again if it matters.
+- traverse {drive:{x, y, theta, duration_ms}}: move in steps of the base velocity you give (same units and runtime
+  limits as drive); after each step you judge (TRAVERSE_CHECK) continue / stop / blocked and may change the step.
+- goto_place {route:[T#,...], headings:[deg,...], drive:{...}}: follow a chain of transitions you chose from the
+  current place, moving with that step and running scan_place with headings at every arrival; it stops at the
+  first arrival that is not the expected place.
+SCAN_DESCRIBE: HEADING i images are the views just taken; headings[i].rel_deg are their directions and
+  headings[i].radar the radar returns (range, azimuth to the right). Describe the place so you could recognise
+  it later from any direction: description (the whole place), headings (what each view shows), features (stable,
+  distinctive things that would identify this place again, described your own way, each with the heading index
+  where it is visible), options (directions the robot could move in from here, heading_rel_deg in the same frame
+  as headings[].rel_deg; came_from=true for the one leading back the way the robot arrived, given as
+  came_from_rel_deg when known), objects you notice. features_that_identified_places_before lists features that
+  told places apart earlier, learned from experience; they are not instructions.
+PLACE_RETRIEVE: catalog lists every remembered place in one line (summary, views, prior = how often the departure
+  just taken led there, description_evidence = learned likelihood ratio of the description match; both hints).
+  place_ids = every place this could be, as many as needed; places you leave out are treated as ruled out.
+  An empty list means it is a place not in memory.
+PLACE_COMPARE: current is the view just taken; candidates are the places you retrieved (REMEMBERED images,
+  features with learned reliability, options, objects). For every candidate give verdict same / different /
+  unsure; offset_deg = the angle to add to a current rel_deg to get that place's bearing (null unless same);
+  features: match / mismatch / not_visible for each candidate feature in the current images; options: for each
+  current option index, the candidate option_id it is (null = not one of them); objects: for each current object
+  index, the candidate object_id it is (null = not one of them). Judge by what is visible; places can look alike.
+TRAVERSE_CHECK: after one step. continue while moving on is useful (next_step = a changed step, or null to
+  repeat it); stop when the robot is somewhere worth surveying (the surroundings changed, there is a choice of
+  directions, or nothing more ahead); blocked when it cannot move this way from where it started. Check the
+  CURRENT image and radar for clearance before continuing. side_notes: short notes on openings or things at the
+  sides.
+"""
+PLAN_ACT_POLICY = PLAN_ACT_POLICY + PLACE_POLICY
+
 class CodexPlanActPlanner:
     def __init__(self, thread, *, plan_effort='high', act_effort='low'):
         self.thread, self.plan_effort, self.act_effort = thread, plan_effort, act_effort
         self.schemas = {'plan': strict_schema(PlanDecision), 'act': strict_schema(ActDecision),
                         'verify': strict_schema(VerifyDecision), 'review': strict_schema(FailureReview),
-                        'reflect': strict_schema(EpisodeReflection), 'recall': strict_schema(MemoryRecall)}
+                        'reflect': strict_schema(EpisodeReflection), 'recall': strict_schema(MemoryRecall),
+                        'describe': strict_schema(PlaceDescription), 'retrieve': strict_schema(PlaceRetrieval),
+                        'compare': strict_schema(PlaceComparison),
+                        'traverse_check': strict_schema(TraverseCheck)}
 
     async def _turn(self, kind, context, images, effort):
         from openai_codex import ExternalMessage
@@ -1191,6 +1323,18 @@ class CodexPlanActPlanner:
     async def recall(self, context, images):
         return await self._turn('recall', context, images, self.act_effort)
 
+    async def describe(self, context, images):
+        return await self._turn('describe', context, images, self.plan_effort)
+
+    async def retrieve(self, context, images):
+        return await self._turn('retrieve', context, images, self.act_effort)
+
+    async def compare(self, context, images):
+        return await self._turn('compare', context, images, self.plan_effort)
+
+    async def traverse_check(self, context, images):
+        return await self._turn('traverse_check', context, images, self.act_effort)
+
 
 async def run_plan_episode(server, model, robot_id, instruction, *, run_dir=None, limits=None,
                            kinematics_config=None, skills_config=None, camera_config=None,
@@ -1218,6 +1362,7 @@ async def run_plan_episode(server, model, robot_id, instruction, *, run_dir=None
     ledger = FailureLedger(memory_dir, robot_id, frozen=freeze_library)
     reflections = ReflectionMemory(memory_dir, robot_id, frozen=freeze_library)
     embodiment = EmbodimentMemory(memory_dir, robot_id)
+    places = PlaceMemory(memory_dir, robot_id)
     params = StdioServerParameters(command=sys.executable, args=['-m', 'harness', '--server', server])
     runner = EpisodeRunner(None, None, robot_id, instruction, path, limits)
     episode_started = False
@@ -1246,7 +1391,7 @@ async def run_plan_episode(server, model, robot_id, instruction, *, run_dir=None
                     episode_started = True
                     return await PlanActRunner(runner, CodexPlanActPlanner(thread), skills, camera, experience,
                                                max_replans=max_replans, library=library, embodiment=embodiment,
-                                               ledger=ledger, reflections=reflections).run()
+                                               ledger=ledger, reflections=reflections, places=places).run()
             finally:
                 try:
                     await asyncio.wait_for(codex.close(), timeout=5)
