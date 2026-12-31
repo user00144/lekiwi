@@ -11,8 +11,9 @@ Under ``<memory_dir>/``:
   - ``workflow`` entries (``episodic-workflows.md``): the verified successful path of a task.
   - ``repair`` entries (topic by failed skill): a failure inside the verified episode and the
     executed steps that got past it (ASPIRE's validated repair).
-  Failures alone never become entries. Reuse is recorded: a later verified success that applied an
-  entry adds a confirmation; a failed reuse is recorded and shown, so stale entries are visible.
+  Failures alone never become entries. Reuse is recorded per action: an action of a later verified
+  success that cited an entry confirms it; an entry cited by the step a REVIEW found at fault gets a
+  failed reuse, so stale entries are visible.
   ``frozen=True`` makes the library read-only (held-out evaluation, as in ASPIRE).
 * ``failure-ledger-<robot>.json`` + ``failure-ledger.md`` (:class:`FailureLedger`): ASPIRE's per-task
   analysis of directions already tried. Every failed attempt (a skill failure, or a task-level
@@ -21,8 +22,8 @@ Under ``<memory_dir>/``:
   record of the same approach, as ASPIRE's analysis is LLM-maintained), with host-recorded evidence
   (last executed calls, last arm target, failing call) and the reported reason. Status:
   ``tried`` (failed once), ``eliminated`` (the same approach failed twice), ``blocked`` (could not be
-  executed: IK / rejection / missing calibration), ``resolved`` (a later verified success on a
-  similar task). Infrastructure stops are not recorded. Planning sees the unresolved approaches as
+  executed: IK / rejection / missing calibration), ``resolved`` (a later verified success supported
+  its hypothesis; without a hypothesis, a verified success on a similar task). Infrastructure stops are not recorded. Planning sees the unresolved approaches as
   directions not to repeat unless the condition that caused the failure changed.
 * ``embodiment-<robot>.json`` (:class:`EmbodimentMemory`): numeric corrections the host measures
   itself, without any model judgement:
@@ -238,7 +239,7 @@ class SkillLibrary:
         # Repairs: each failed call, followed by the executed steps up to the next success of the same
         # tool (or of a goal tool, or the end of the verified episode).
         for index, action in enumerate(actions):
-            if action.get('status') == 'ok' or action.get('tool') in ('observe', None):
+            if action.get('status') in ('ok', 'not_run') or action.get('tool') in ('observe', None):
                 continue
             tool = action['tool']
             signature = failure_signature(tool, action.get('status'), action.get('error'), action.get('detail'))
@@ -265,18 +266,19 @@ class SkillLibrary:
                                    snippet=[_call(item) for item in fix], strategy=strategy, provenance=provenance))
         return {'added': added, 'confirmed': confirmed}
 
-    def record_use(self, ids, *, run, status, verified):
-        """A later run that applied entries: confirmation if it was a verified success, else a failed reuse."""
+    def record_use(self, helped, failed=(), *, run, status):
+        """One trust signal per entry and later run: ``helped`` entries are confirmed, ``failed`` ones get a
+        failed reuse. An entry in both (failed once, then worked in the verified attempt) is confirmed."""
         if self.frozen or status in INFRASTRUCTURE_STOPS:
             return {}
         changes = {}
         for entry in self.entries:
-            if entry['id'] not in ids or entry['provenance']['run'] == run:
+            if entry['provenance']['run'] == run:
                 continue
-            if verified:
+            if entry['id'] in helped:
                 self._confirm(entry, run)
                 changes[entry['id']] = 'confirmed'
-            elif run not in entry['failed_reuse_in']:
+            elif entry['id'] in failed and run not in entry['failed_reuse_in']:
                 entry['failed_reuse_in'].append(run)
                 changes[entry['id']] = 'failed_reuse'
         return changes
@@ -411,7 +413,8 @@ class FailureLedger:
             same_as = review.get('same_as_ledger') or same_as
         if self.frozen:
             return None
-        calls = [action for action in actions if action.get('tool') and action.get('tool') != 'observe']
+        calls = [action for action in actions if action.get('tool') and action.get('tool') != 'observe'
+                 and action.get('status') != 'not_run']
         if not calls:
             return None
         failed = [action for action in calls if action.get('status') != 'ok']
@@ -479,12 +482,23 @@ class FailureLedger:
         return True
 
     def resolve(self, task, run):
-        """A verified success on a similar task: earlier failed approaches are resolved (kept for context)."""
+        """After a verified success in ``run``: resolve the failures it explains (kept for context).
+
+        A record with a hypothesis is resolved only when this run tested it and it was supported; success
+        by another route does not show that the cause is fixed. A record without a hypothesis has nothing
+        to test, so a verified success on a similar task resolves it."""
         if self.frozen:
             return []
         resolved = []
         for record in self.records:
-            if record['status'] != 'resolved' and similarity(record['task'], task) >= SIMILAR_TASK:
+            if record['status'] == 'resolved':
+                continue
+            if record.get('hypothesis'):
+                solved = any(test['run'] == run and test['result'] == 'supported'
+                             for test in record.get('hypothesis_tests', []))
+            else:
+                solved = similarity(record['task'], task) >= SIMILAR_TASK
+            if solved:
                 record['status'], record['resolved_by'] = 'resolved', run
                 resolved.append(record['id'])
         return resolved

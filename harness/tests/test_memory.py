@@ -65,12 +65,13 @@ class SkillLibraryTests(unittest.TestCase):
             again = library.admit_episode(task='pick up the silver cube please', run='run-b', actions=actions,
                                           verification=VERIFIED)
             self.assertEqual(again, {'added': [], 'confirmed': ['S001']})
-            self.assertEqual(library.record_use({'S001'}, run='run-c', status='blocked', verified=False),
+            self.assertEqual(library.record_use(set(), {'S001'}, run='run-c', status='blocked'),
                              {'S001': 'failed_reuse'})
-            self.assertEqual(library.record_use({'S001'}, run='run-d', status='uncertain_execution', verified=False), {},
+            self.assertEqual(library.record_use(set(), {'S001'}, run='run-d', status='uncertain_execution'), {},
                              'infrastructure stops record nothing')
-            self.assertEqual(library.record_use({'S001'}, run='run-a', status='completion_claim', verified=True), {},
+            self.assertEqual(library.record_use({'S001'}, run='run-a', status='completion_claim'), {},
                              'the source run cannot confirm its own entry')
+            self.assertEqual(library.record_use(set(), run='run-e', status='blocked'), {}, 'no blame without evidence')
             view = library.recall('pick up the silver cube')[0]
             self.assertEqual((view['confirmed'], view['failed_reuse'], view['stale']), (1, 1, False))
 
@@ -98,7 +99,7 @@ class SkillLibraryTests(unittest.TestCase):
             frozen = SkillLibrary(tmp, 'kiwi-01', frozen=True)
             self.assertIn('skipped', frozen.admit_episode(task='t', run='run-b', actions=[act('locate')],
                                                           verification=VERIFIED))
-            self.assertEqual(frozen.record_use({'S001'}, run='run-c', status='blocked', verified=False), {})
+            self.assertEqual(frozen.record_use(set(), {'S001'}, run='run-c', status='blocked'), {})
 
     def test_failure_signatures(self):
         self.assertEqual(failure_signature('pick', 'ok'), 'ok')
@@ -166,6 +167,20 @@ class FailureLedgerTests(unittest.TestCase):
             frozen = FailureLedger(tmp, 'kiwi-01', frozen=True)
             self.assertIsNone(frozen.record_attempt(task='t', run='r', attempt=1, actions=[act('locate')], reason='x'))
             self.assertEqual(frozen.resolve('open the drawer', 'run-c'), [])
+
+    def test_hypothesis_is_resolved_only_by_the_run_that_supported_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = FailureLedger(tmp, 'kiwi-01')
+            task = 'place the cube into the cup'
+            for approach in ('release from far', 'push the cup'):
+                ledger.record_attempt(task=task, run='run-a', attempt=approach, actions=[act('locate'), act('pick')],
+                                      reason='missed', approach=approach,
+                                      review={'hypothesis': f'why {approach}', 'failure_type': 'other'})
+            self.assertEqual(ledger.resolve(task, 'run-b'), [], 'success by another route explains neither failure')
+            ledger.record_test('F001', run='run-c', attempt=1, result='supported')
+            ledger.record_test('F002', run='run-c', attempt=1, result='not_supported')
+            self.assertEqual(ledger.resolve('other wording', 'run-c'), ['F001'])
+            self.assertEqual([r['status'] for r in ledger.records], ['resolved', 'tried'])
 
 
 class EmbodimentTests(unittest.TestCase):
@@ -335,7 +350,8 @@ class PlanActMemoryIntegrationTest(unittest.IsolatedAsyncioTestCase):
                             return base(context, 'failed', reason='scripted: cube judged out of reach',
                                         failed_approach='locate from far away, then give up', diagnosis='inspection')
                         if step == 1:
-                            return base(context, 'drive', drive={'x': 0.1, 'y': 0.0, 'theta': 0.0, 'duration_ms': 1000})
+                            return base(context, 'drive', drive={'x': 0.1, 'y': 0.0, 'theta': 0.0, 'duration_ms': 1000},
+                                        skills_applied=self.applied)
                         if step == 2:
                             return base(context, 'locate', label='cube', bbox_px=box_for(0.305))
                         return base(context, 'done', lesson='a 0.1 m/s 1 s drive closes about 0.095 m of distance')

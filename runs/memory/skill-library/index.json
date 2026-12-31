@@ -12,8 +12,7 @@
         "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
       "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca"
+        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510"
       ],
       "kind": "workflow",
       "topic": "episodic-workflows.md",
@@ -68,16 +67,9 @@
       "id": "S002",
       "created_at": "2026-11-19T07:52:50.272477+00:00",
       "confirmed_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
+        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849"
       ],
-      "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
-      ],
+      "failed_reuse_in": [],
       "kind": "repair",
       "topic": "mobile-grasp.md",
       "task": "Inspect Front and Wrist Camera, and Place the cube into the cup",
@@ -153,17 +145,8 @@
     {
       "id": "S003",
       "created_at": "2026-11-19T07:52:50.272491+00:00",
-      "confirmed_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T082327Z-b7b61849",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
-      ],
-      "failed_reuse_in": [
-        "/home/jwshin/Lekiwi/runs/20261119T075412Z-3d06b510",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
-      ],
+      "confirmed_in": [],
+      "failed_reuse_in": [],
       "kind": "repair",
       "topic": "mobile-grasp.md",
       "task": "Inspect Front and Wrist Camera, and Place the cube into the cup",
@@ -283,11 +266,7 @@
         "/home/irslab/Documents/dev/lekiwi/runs/20261210T111320Z-1a34512b",
         "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
-      "failed_reuse_in": [
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T113426Z-4aca4eca",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
-      ],
+      "failed_reuse_in": [],
       "kind": "workflow",
       "topic": "episodic-workflows.md",
       "task": "Find the cube. It will be area B",
@@ -332,7 +311,6 @@
         "/home/irslab/Documents/dev/lekiwi/runs/20261210T115025Z-fb42694e"
       ],
       "failed_reuse_in": [
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
         "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
       ],
       "kind": "workflow",
@@ -402,10 +380,7 @@
       "id": "S007",
       "created_at": "2026-12-10T12:02:35.219082+00:00",
       "confirmed_in": [],
-      "failed_reuse_in": [
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T121816Z-cfb6c1f3",
-        "/home/irslab/Documents/dev/lekiwi/runs/20261210T122223Z-0c629f62"
-      ],
+      "failed_reuse_in": [],
       "kind": "workflow",
       "topic": "episodic-workflows.md",
       "task": "Without bumping into any walls, fetch the cube from place A and bring it back to where you started.",

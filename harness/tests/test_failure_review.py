@@ -4,8 +4,9 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from harness.memory import FailureLedger, ReflectionMemory
-from harness.plan_loop import PlanActRunner
+from harness.memory import FailureLedger, ReflectionMemory, SkillLibrary
+from harness.plan_loop import ActDecision, PlanActRunner
+from harness.skills import SkillFailed
 
 
 def review_answer(**changes):
@@ -268,6 +269,108 @@ if __name__ == '__main__':
     unittest.main()
 
 
+
+class SkillCreditTest(unittest.TestCase):
+    def cited(self):
+        return [{**action, 'skills_applied': [f'S00{i}']} for i, action in enumerate(ACTIONS)]
+
+    def credit(self, attempts, passed):
+        runner, _ = make_runner(None)
+        runner.attempts = attempts
+        return runner._skill_credit(passed)
+
+    def test_only_the_entry_cited_by_the_failed_step_is_blamed(self):
+        failed = attempt(self.cited(), review={'failed_step_index': 3, 'failure_type': 'release_misaligned',
+                                               'confidence': 'medium'})
+        self.assertEqual(self.credit([failed], False), (set(), {'S003'}))
+
+    def test_robot_fault_low_confidence_and_missing_review_blame_nothing(self):
+        base = {'failed_step_index': 3, 'failure_type': 'other', 'confidence': 'high'}
+        for review in (None, {**base, 'failure_type': 'robot_fault'}, {**base, 'host_type_hint': 'robot_fault'},
+                       {**base, 'confidence': 'low'}, {**base, 'failed_step_index': None}):
+            with self.subTest(review=review):
+                self.assertEqual(self.credit([attempt(self.cited(), review=review)], False), (set(), set()))
+
+    def test_only_successful_actions_of_the_verified_attempt_help(self):
+        actions = self.cited()
+        actions[2] = {**actions[2], 'status': 'failed'}
+        first = attempt(self.cited()[:1])
+        self.assertEqual(self.credit([first, attempt(actions[1:])], True)[0], {'S001', 'S003', 'S004'})
+
+
+class StaleTargetTest(unittest.IsolatedAsyncioTestCase):
+    def runner_with(self, located, send_error=None):
+        runner, _ = make_runner(None)
+        calls = []
+
+        class FakeSkills:
+            log = []
+
+            async def pick(self, xyz):
+                calls.append(('pick', xyz))
+                return {}
+
+            async def send(self, command, label):
+                calls.append(('drive', command))
+                if send_error:
+                    raise send_error
+
+        runner.skills, runner.located, runner.tracker, runner.place_skills = FakeSkills(), located, None, None
+        runner.runner.geometry = {}
+        runner.runner.packet = {'observation': {'observation_id': 'o', 'ego': {}}}
+        return runner, calls
+
+    def decision(self, tool, **fields):
+        values = {'robot_id': 'kiwi', 'observation_id': 'o', 'tool': tool, 'reason': 'r', 'expected': '', 'lesson': '',
+                  'skills_applied': [], 'failed_approach': '', 'same_as_ledger': None, 'label': None, 'bbox_px': None,
+                  'xyz_m': None, 'approach': None, 'gripper_percent': None, 'drive': None}
+        return ActDecision.model_validate({**values, **fields})
+
+    async def test_pick_at_the_old_position_is_refused_after_a_drive(self):
+        cube = [.25, 0., -.09]
+        runner, calls = self.runner_with({'cube': {'xyz_m': cube, 'stale': None}})
+        self.assertEqual((await runner.perform(self.decision('pick', xyz_m=cube)))['status'], 'ok')
+        await runner.perform(self.decision('drive', drive={'x': .1, 'y': 0., 'theta': 0., 'duration_ms': 500}))
+        calls.clear()
+        for tool in ('pick', 'place'):
+            result = await runner.perform(self.decision(tool, xyz_m=[.26, 0., -.08]))
+            self.assertEqual(result['status'], 'not_run')
+            self.assertIn("'cube'", result['error'])
+        self.assertEqual(calls, [], 'nothing reaches the arm')
+        self.assertEqual((await runner.perform(self.decision('pick', xyz_m=[.20, 0., -.09])))['status'], 'ok',
+                         'a corrected target away from the old position is allowed')
+        runner.located['cube'] = {'xyz_m': cube, 'stale': None}
+        self.assertEqual((await runner.perform(self.decision('pick', xyz_m=cube)))['status'], 'ok', 'located again')
+
+    async def test_only_base_motion_that_was_sent_makes_positions_stale(self):
+        drive = {'x': .1, 'y': 0., 'theta': 0., 'duration_ms': 500}
+        for sent in (False, True):
+            error = SkillFailed('drive: rejected', detail={'failed_primitive': {'sent': sent}})
+            runner, _ = self.runner_with({'cube': {'xyz_m': [.25, 0., -.09], 'stale': None}}, error)
+            await runner.perform(self.decision('drive', drive=drive))
+            self.assertEqual(bool(runner.located['cube']['stale']), sent)
+
+    async def test_place_skill_that_failed_part_way_makes_positions_stale(self):
+        runner, _ = self.runner_with({'cube': {'xyz_m': [.25, 0., -.09], 'stale': None}})
+
+        async def fail(decision):
+            raise SkillFailed('turn: rejected')
+        runner.place_skill = fail
+        await runner.perform(self.decision('scan_place', headings=[0., 90.]))
+        self.assertTrue(runner.located['cube']['stale'])
+
+    async def test_refusal_is_not_learned_as_a_failure(self):
+        refused = {'tool': 'pick', 'args': {'xyz_m': [.25, 0., -.09]}, 'status': 'not_run', 'error': 'stale'}
+        runner, _ = make_runner(None)
+        self.assertNotIn('first_failed_call', runner._host_facts({'actions': [refused]}))
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(FailureLedger(Path(folder), 'kiwi').record_attempt(
+                task='t', run='r', attempt=1, actions=[refused], reason='x'))
+            library = SkillLibrary(Path(folder), 'kiwi')
+            library.admit_episode(task='t', run='r', actions=[refused, *ACTIONS], verification={'passed': True})
+            self.assertEqual([entry['kind'] for entry in library.entries], ['workflow'])
+
+
 class RecallPlanner:
     """Draft -> RECALL -> PLAN_REVISE, scripted."""
     def __init__(self, picks):
@@ -297,7 +400,7 @@ class PlanRecallTest(unittest.IsolatedAsyncioTestCase):
                                   actions=ACTIONS, reason='beside', review={**review_answer(), 'failed_step': None})
             reflections.append(run='r0', task='drop the block in the mug', outcome='budget_steps', reflection=REFLECTION)
         runner, events = make_runner(planner, ledger)
-        runner.reflections, runner.library, runner.experience, runner.recalled, runner.applied = reflections, None, None, [], set()
+        runner.reflections, runner.library, runner.experience, runner.recalled = reflections, None, None, []
 
         async def fresh():
             return None

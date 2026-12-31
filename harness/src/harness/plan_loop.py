@@ -100,6 +100,8 @@ FailureType = Literal['locate_wrong', 'out_of_reach', 'grasp_missed', 'grip_lost
 REVIEW_FRAMES = 4  # AFTER-skill key frames given to the review (plus the attempt start and the current view)
 REVIEW_TIMEOUT_S = 180.  # a review after the episode stopped is outside the step budget, but bounded
 MOVED_M = 0.03  # a re-located object that shifted this much without base motion is reported to the review
+STALE_MATCH_M = 0.02  # a pick/place target this close to a stale located xyz is that old position, not a new one
+STALE_NOTE = 'base moved after this was located; locate again'
 PHYSICAL_SKILLS = ('pick', 'place', 'move_to', 'home', 'gripper', 'drive')
 
 
@@ -301,7 +303,7 @@ class PlanActRunner:
         self.tracker = MemoryTracker(embodiment, run=str(runner.record.path), camera=self.camera_key) \
             if embodiment is not None else None
         self.recalled = library.recall(runner.instruction) if library is not None else []
-        self.applied, self.notes = set(), []
+        self.notes = []
         self.ledger, self.current = ledger, None
         self.ledger_seen = ledger.recall(runner.instruction) if ledger is not None else []
         self.frames = []
@@ -390,7 +392,6 @@ class PlanActRunner:
         """Keep only recalled library entry ids; returns the ids and their GUI/event view."""
         known = {item['id']: item for item in self.recalled}
         valid = [entry_id for entry_id in dict.fromkeys(ids or []) if entry_id in known]
-        self.applied.update(valid)
         return valid, [{'id': entry_id, 'kind': known[entry_id]['kind'], 'trigger': known[entry_id]['trigger'][:160],
                         'confirmed': known[entry_id]['confirmed']} for entry_id in valid]
 
@@ -609,7 +610,7 @@ class PlanActRunner:
         actions = summary.get('actions', [])
         facts = {'calls': len(actions)}
         for index, action in enumerate(actions):
-            if action.get('status') != 'ok':
+            if action.get('status') not in ('ok', 'not_run'):  # a refused request is not a robot failure
                 result = action.get('result') or {}
                 facts['first_failed_call'] = {
                     'index': index, 'tool': action['tool'], 'error': (action.get('error') or '')[:300],
@@ -766,6 +767,11 @@ class PlanActRunner:
 
     async def perform(self, decision):
         tool, skills = decision.tool, self.skills
+        stale = self._stale_target(decision)
+        if stale is not None:  # no command: the arm did not move, so body-measurement anchors stay valid
+            return {'tool': tool, 'status': 'not_run', 'observation_id': self._observation_id(),
+                    'error': f'{tool}: target is the stale xyz of {stale!r}: the base moved after it was located. '
+                             'No motion. Locate it again and use the new xyz.'}
         skills.log = []
         result = {'tool': tool, 'status': 'ok'}
         try:
@@ -793,8 +799,6 @@ class PlanActRunner:
                 await skills.send(command, 'drive')
                 if self.place_skills is not None:
                     self.place_skills.record_motion(command, 'drive', track_heading=True)
-                for item in self.located.values():
-                    item['stale'] = 'base moved after this was located; locate again'
                 if self.tracker is not None:
                     self.tracker.after_drive(drive.x, drive.y, drive.theta, drive.duration_ms)
         except SkillFailed as exc:
@@ -802,6 +806,7 @@ class PlanActRunner:
             for key in ('failed_step', 'monitor_stop'):  # where it broke; a runtime in-motion stop
                 if exc.detail.get(key) is not None:
                     result[key] = exc.detail[key]
+        self._mark_stale(tool, result)
         if self.tracker is not None and tool in MemoryTracker.TOUCHES_OBJECTS:
             # A failed arm skill may still have moved; it also invalidates locate anchors.
             self.tracker.after_arm_skill(tool, ok=result['status'] == 'ok', target_xyz=decision.xyz_m,
@@ -826,9 +831,29 @@ class PlanActRunner:
             return skills.name_place(decision.place_id, decision.name)
         else:
             outcome = await skills.goto_place(decision.route, decision.headings, decision.drive.model_dump())
-        for item in self.located.values():
-            item['stale'] = 'base moved after this was located; locate again'
         return outcome
+
+    def _mark_stale(self, tool, result):
+        """Base motion makes every located xyz stale, also when a multi-step place skill failed part-way."""
+        if tool == 'drive':  # one command: a rejected one did not move the base
+            sent = ((result.get('detail') or {}).get('failed_primitive') or {}).get('sent')
+            moved = result['status'] == 'ok' or sent is True
+        else:
+            moved = tool in PLACE_TOOLS and tool != 'name_place'
+        if moved:
+            for item in self.located.values():
+                item['stale'] = STALE_NOTE
+
+    def _stale_target(self, decision):
+        """Label whose stale xyz this pick/place would use, or None. A target away from every located
+        xyz (e.g. a wrist-camera correction) or matching a fresh one is the planner's call."""
+        if decision.tool not in ('pick', 'place'):
+            return None
+        near = [(label, item) for label, item in self.located.items() if item.get('xyz_m')
+                and math.dist(item['xyz_m'][:2], decision.xyz_m[:2]) <= STALE_MATCH_M]
+        if not near or any(not item.get('stale') for _, item in near):
+            return None
+        return near[0][0]
 
     def locate(self, label, bbox):
         if self.camera is None:
@@ -1061,6 +1086,25 @@ class PlanActRunner:
                              f'-> {attempt.get("hypothesis_change") or item.get("next_try")}')
         return lines
 
+    def _skill_credit(self, passed):
+        """Library entries that helped / failed, judged by the action that cited them, not by the episode.
+
+        helped: cited by a successful action of the host-verified attempt. failed: cited by the step a REVIEW
+        named as the first one that went wrong. A robot fault or a low-confidence review blames nothing, and
+        an entry only named in the plan gets neither."""
+        helped, failed = set(), set()
+        for attempt in self.attempts:
+            review, actions = attempt.get('review') or {}, attempt.get('actions', [])
+            index = review.get('failed_step_index')
+            if (index is not None and review.get('failure_type') != 'robot_fault'
+                    and review.get('host_type_hint') != 'robot_fault' and review.get('confidence') != 'low'):
+                failed.update(actions[index].get('skills_applied') or [])
+        if passed and self.attempts:
+            for action in self.attempts[-1].get('actions', []):
+                if action.get('status') == 'ok':
+                    helped.update(action.get('skills_applied') or [])
+        return helped, failed
+
     def _update_memory(self, status, detail='', verification=None):
         """Library admission for verified success; reflection and failure ledger for failures; body samples."""
         update = {}
@@ -1085,8 +1129,8 @@ class PlanActRunner:
             if self.library is not None:
                 all_actions = [action for attempt in self.attempts for action in attempt.get('actions', [])]
                 final_actions = self.attempts[-1].get('actions', []) if self.attempts else []
-                update['reuse'] = self.library.record_use(self.applied, run=run, status=status,
-                                                          verified=verification['passed'])
+                helped, failed = self._skill_credit(verification['passed'])
+                update['reuse'] = self.library.record_use(helped, failed, run=run, status=status)
                 update['library'] = self.library.admit_episode(
                     task=self.runner.instruction, run=run, actions=all_actions, final_actions=final_actions,
                     verification=verification, strategy=' '.join(self._discovered() + self.notes)[:600],
@@ -1204,7 +1248,8 @@ ACTION skills (put arguments in the matching fields; set unused fields to null):
   the floor, xy_change_per_3px_m (sensitivity), in_calibrated_region and pick reachability. Use only when
   camera.calibrated is true and the arm is home/raised so the gripper does not hide the object. Objects not on the
   floor give a wrong xyz. Far objects are less accurate; locate again after moving closer.
-- pick {xyz_m}: open gripper, hover above, descend, close, lift; usually xyz_m from locate. object_between_jaws_likely
+- pick {xyz_m}: open gripper, hover above, descend, close, lift; usually xyz_m from locate. pick and place are
+  refused without motion when xyz_m is the xyz of an object located before the base moved: locate it again. object_between_jaws_likely
   is evidence, not proof: check the wrist image.
 - place {xyz_m}: hover, descend, open, retreat.
 - move_to {xyz_m, approach}: one IK motion; approach "grasp" (gripper pointing down-forward) or "free".
@@ -1224,7 +1269,8 @@ outside it or reachable=false, drive the base toward it in short steps, then hom
 Before base motion check the front view for clearance; radar and IMU do not certify clearance.
 lesson: a short note only when last_result taught something notable (numbers help); "" for routine progress. On
 "done" and in VERIFY, the note becomes the strategy text of the library entry IF the episode is verified.
-ACTION skills_applied: ids of skill_library entries this action follows ([] if none).
+ACTION skills_applied: ids of skill_library entries THIS action follows ([] if none). Entries gain or lose trust
+by the actions that cite them, so cite only what this step really uses.
 body (host-measured, not model guesses): body.drive.gain = measured base travel / commanded speed*time; choose
 duration_ms with it (travel ~= gain*speed*duration). body.locate_offset: when applied_to_locate is true, locate xyz_m
 already includes it (xyz_m_raw is the uncorrected value). A locate after a drive reports drive_measurement.
