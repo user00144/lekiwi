@@ -4,6 +4,8 @@ from pathlib import Path
 
 from openai_codex import Codex, CodexConfig, Sandbox
 
+from .models import DEFAULT_MODEL
+
 
 class CodexRuntime:
     def __init__(self, server: str = "tcp://127.0.0.1:5556", model: str | None = None, snapshot: Path | None = None):
@@ -98,7 +100,7 @@ def main():
     parser.add_argument("instruction")
     parser.add_argument("--robot-id", default="kiwi-01")
     parser.add_argument("--server", default="tcp://127.0.0.1:5556")
-    parser.add_argument("--model")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help="Planner model (default: %(default)s)")
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--execute", action="store_true", help="Run a bounded observe/decide/execute episode")
     parser.add_argument("--max-actions", type=int, help="default 20 (step) / 120 (plan-act)")

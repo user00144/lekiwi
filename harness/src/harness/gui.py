@@ -38,6 +38,7 @@ from .episode_runtime import run_episode
 from .gui_preview import PreviewInput, calculate_preview
 from .manual_xyz import ExecuteInput, ManualBusy, ManualXYZ, PrepareInput
 from .memory import EmbodimentMemory, FailureLedger, ReflectionMemory, SkillLibrary, camera_key
+from .models import DEFAULT_MODEL
 from .pose_reference import build_pose_reference
 from .tools import RobotTools
 
@@ -1194,7 +1195,7 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--server', default='tcp://127.0.0.1:5556')
     parser.add_argument('--robot-id', default='kiwi-01')
-    parser.add_argument('--model', default=None)
+    parser.add_argument('--model', default=DEFAULT_MODEL, help='Planner model (default: %(default)s)')
     parser.add_argument('--runs-dir', type=Path, default=Path('runs'))
     parser.add_argument('--demo', action='store_true', help='Synthetic episode, no model or robot calls')
     parser.add_argument('--kinematics-config', type=Path, help='Verified local joint mapping for guarded XYZ execution')

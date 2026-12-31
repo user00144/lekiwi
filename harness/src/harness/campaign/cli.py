@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 from typing import Sequence
 
+from ..models import DEFAULT_MODEL
 from .runner import (
     DEFAULT_MAX_LOOP_TICKS,
     CampaignPolicyRunner,
@@ -232,7 +233,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument('--robot-id', default='kiwi-01', help='Robot identifier')
     run_p.add_argument('--mode', choices=('live', 'sim'), default='live', help='Execution backend mode')
     run_p.add_argument('--server', default='tcp://127.0.0.1:5556', help='ZeroMQ router address for live mode')
-    run_p.add_argument('--model', default=None, help='Planner model for inner stages (default: Codex default model)')
+    run_p.add_argument('--model', default=DEFAULT_MODEL, help='Planner model for inner stages (default: %(default)s)')
     run_p.add_argument('--kinematics-config', type=Path, default=None, help='Optional SO-101 kinematics JSON config')
     run_p.add_argument('--skills-config', type=Path, default=None,
                        help='Host skill settings (home/grasp/gripper); enables pick/place/home_arm/drive')
