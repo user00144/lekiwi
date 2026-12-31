@@ -1,7 +1,8 @@
 """On-device sensor lifecycle, observations and supported actions."""
 
-import time
 from copy import deepcopy
+from pathlib import Path
+import time
 
 from .config import load_config
 from .drivers.arm import (ARM_CONTROL_REVISION, ARM_WARNING_MAX_ERROR_DEG, ArmController, ArmMonitorStopped,
@@ -11,7 +12,11 @@ from .drivers.servo import ServoBus
 from .drivers.wheels import WheelDrive, valid_motion
 from .drivers.camera import CameraStream
 from .drivers.radar import RadarStream
+from .drivers.radar_log import RadarLog
 from .robot import BASE_MAX_DURATION_MS
+
+IMU_LOG_FIELDS = ("timestamp", "age_s", "orientation_deg", "gyro_corrected_deg_s", "accel_m_s2", "linear_accel_m_s2",
+                  "displacement_m", "velocity_m_s", "estimate_valid", "origin_id")
 
 
 class OrinRobot:
@@ -21,7 +26,13 @@ class OrinRobot:
         self.cameras = {name: CameraStream(name, settings, mock)
                         for name, settings in config["cameras"].items()}
         self.imu = ImuStream(config["imu"], mock)
-        self.radar = RadarStream(config["radar"], mock)
+        self.radar_log = None
+        if config["radar"]["record"] and not mock:
+            cfg_path = Path(config["radar"]["cfg_path"])
+            self.radar_log = RadarLog(config["radar"]["record_dir"], {
+                "axes": "radar frame: x right, y forward, z up (m), doppler (m/s)",
+                "radar_cfg": cfg_path.read_text(encoding="utf-8") if cfg_path.is_file() else None})
+        self.radar = RadarStream(config["radar"], mock, self._log_frame if self.radar_log else None)
         bus = ServoBus(config["arm"])
         self.arm = ArmController(config["arm"], mock, bus)
         self.wheels = WheelDrive(bus, mock)
@@ -53,13 +64,20 @@ class OrinRobot:
                 sensor.close()
             except Exception as exc:
                 errors.append(exc)
+        if self.radar_log is not None:
+            self.radar_log.close()
         if errors:
             raise RuntimeError("Sensor cleanup failed") from errors[0]
 
     def __exit__(self, *_):
         self.close()
 
+    def _log_frame(self, frame: dict) -> None:
+        imu = self.imu.snapshot()
+        self.radar_log.frame(frame, {key: imu.get(key) for key in IMU_LOG_FIELDS} if imu["available"] else None)
+
     def observe(self) -> dict:
+        self.radar.wait_merged()  # first, so that images and joints are not older than the radar
         return {
             "timestamp": time.time(),
             "simulated": self.mock,
@@ -71,6 +89,19 @@ class OrinRobot:
         }
 
     def execute(self, command: dict) -> bool:
+        if command.get("action") != "move":
+            return self._execute(command)
+        if self.radar_log is not None:
+            self.radar_log.event("motion_start", {"command": {
+                key: command.get(key) for key in ("x", "y", "theta", "joints", "duration_ms")}})
+        try:
+            return self._execute(command)
+        finally:
+            self.radar.motion_finished()
+            if self.radar_log is not None:
+                self.radar_log.event("motion_end", {})
+
+    def _execute(self, command: dict) -> bool:
         if command.get("action") == "move":
             motion = {key: command.get(key, 0) for key in ("x", "y", "theta")}
             duration = command.get("duration_ms")

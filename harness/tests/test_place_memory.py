@@ -364,7 +364,8 @@ class PlaceSkillsTest(unittest.IsolatedAsyncioTestCase):
             result = await skills.traverse(STEP)
             self.assertEqual(result['travel']['moves'], 1, 'the model, not a host threshold, decides to stop')
             check = next(context for kind, context, _ in plan.turns if kind == 'traverse_check')
-            self.assertEqual(check['radar']['returns'][0], {'range_m': 0.2, 'azimuth_deg_right': 0.0})
+            near = check['radar']['returns'][0]
+            self.assertEqual((near['range_m'], near['azimuth_deg_right'], near['hits']), (0.2, 0.0, 1))
 
     async def test_turn_reports_residual_without_correction_loop(self):
         with tempfile.TemporaryDirectory() as tmp:

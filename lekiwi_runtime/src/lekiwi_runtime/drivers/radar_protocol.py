@@ -36,6 +36,18 @@ def packet_is_valid(packet: bytes) -> bool:
     return len(packet) - offset < 32  # Firmware pads packets to 32-byte boundaries.
 
 
+def parse_noise(packet: bytes, num_tlvs: int) -> list:
+    """Per-point noise in dB from the side-info TLV of a validated packet ([] without one)."""
+    offset = HEADER_SIZE
+    for _ in range(num_tlvs):
+        kind, size = struct.unpack_from("<II", packet, offset)
+        offset += 8
+        if kind == SIDE_INFO_TLV:
+            return [noise / 10 for _snr, noise in struct.iter_unpack("<2h", packet[offset:offset + size])]
+        offset += size
+    return []
+
+
 def parse_packet(packet: bytes, count: int, num_tlvs: int) -> tuple[list, list]:
     """Decode a validated packet into x/y/z/doppler and SNR in dB."""
     offset = HEADER_SIZE

@@ -1,6 +1,6 @@
 """AWR2944 serial capture and optional sensor configuration."""
 
-import copy
+from collections import deque
 import glob
 import math
 import os
@@ -8,9 +8,14 @@ from pathlib import Path
 import struct
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 from . import radar_protocol as reader
+
+
+FRAME_PERIOD_S = .05  # radar.cfg frameCfg: 20 Hz
+SETTLE_S = .1  # let the body come to rest and frames measured during the motion arrive
+LIVE_S = .5  # no frame for this long: the stream is not running, do not wait for it
 
 
 def detect_radar_port(interface: str) -> str | None:
@@ -19,10 +24,31 @@ def detect_radar_port(interface: str) -> str | None:
     return matches[0] if len(matches) == 1 else None
 
 
+def decode_points(packet: bytes, num_obj: int, num_tlvs: int, max_points: int | None = None,
+                  drop_invalid: bool = True):
+    """Every finite [x, y, z, doppler] of one frame with its SNR, and the count before any cap.
+
+    All points are kept unless ``max_points`` is a positive integer. ``drop_invalid=False`` keeps
+    non-finite points too, as nulls, so that indexes match the packet."""
+    xyzd, snr = reader.parse_packet(packet, num_obj, num_tlvs)
+    points: list[list[float]] = []
+    snr_db: list[float | None] = []
+    for row, value in zip(xyzd, snr):
+        if drop_invalid and not all(math.isfinite(v) for v in row):
+            continue
+        points.append([round(v, 4) if math.isfinite(v) else None for v in row])
+        snr_db.append(None if value is None else round(value, 2))
+    count = len(points)
+    if isinstance(max_points, int) and max_points > 0:
+        points, snr_db = points[:max_points], snr_db[:max_points]
+    return points, snr_db, count
+
+
 class RadarStream:
     """AWR2944 밀리미터파 레이더 포인트 클라우드를 백그라운드에서 수신합니다."""
 
-    def __init__(self, cfg: dict[str, Any], mock: bool = False):
+    def __init__(self, cfg: dict[str, Any], mock: bool = False,
+                 on_frame: Callable[[dict[str, Any]], None] | None = None):
         self.cfg = cfg
         self.mock = mock
         self.enabled = bool(cfg.get("enabled", True))
@@ -33,6 +59,10 @@ class RadarStream:
 
         self._sample: dict[str, Any] | None = None
         self._sample_mono: float | None = None
+        self.on_frame = on_frame  # every uncapped live frame, called on the capture thread
+        self.merge_frames = int(cfg.get("merge_frames", 10))
+        self._recent: deque = deque(maxlen=self.merge_frames)
+        self._still_since = 0.0
         self._initializing: bool = False
         self._error: str | None = None if self.enabled else "disabled"
 
@@ -136,7 +166,7 @@ class RadarStream:
         import serial
 
         baud = int(self.cfg.get("baud", 3125000))
-        max_points = self.cfg.get("max_points", 256)
+        max_points = self.cfg.get("max_points")
 
         while not self._stop.is_set():
             port_name = self._resolve_port()
@@ -207,37 +237,25 @@ class RadarStream:
 
                             del buf[:total_len]
                             frame_num, num_obj, num_tlvs = reader.parse_header(packet)
-                            xyzd, snr = reader.parse_packet(packet, num_obj, num_tlvs)
-
-                            pts_list: list[list[float]] = []
-                            snr_list: list[float | None] = []
-                            for i in range(len(xyzd)):
-                                row = xyzd[i]
-                                vals = [float(row[0]), float(row[1]), float(row[2]), float(row[3])]
-                                if not all(math.isfinite(v) for v in vals):
-                                    continue
-                                pts_list.append([round(v, 4) for v in vals])
-                                s_val = float(snr[i]) if i < len(snr) and snr[i] is not None else math.nan
-                                snr_list.append(round(s_val, 2) if math.isfinite(s_val) else None)
-
-                            total_valid = len(pts_list)
-                            if isinstance(max_points, int) and max_points > 0:
-                                pts_list = pts_list[:max_points]
-                                snr_list = snr_list[:max_points]
-
-                            sample = {
+                            now = time.time()
+                            pts_list, snr_list, total_valid = decode_points(
+                                packet, num_obj, num_tlvs, max_points)
+                            self._accept({
                                 "port": port_name,
                                 "frame": int(frame_num),
                                 "count": total_valid,
                                 "points_xyzd": pts_list,
                                 "snr_db": snr_list,
                                 "dropped_packets": dropped,
-                                "timestamp": time.time(),
-                            }
-                            with self._lock:
-                                self._sample = sample
-                                self._sample_mono = time.monotonic()
-                                self._error = None
+                                "timestamp": now,
+                            })
+                            if self.on_frame is not None:
+                                full, full_snr, _ = decode_points(packet, num_obj, num_tlvs, drop_invalid=False)
+                                self.on_frame({
+                                    "frame": int(frame_num), "timestamp": now, "dropped_packets": dropped,
+                                    "points_xyzd": full, "snr_db": full_snr,
+                                    "noise_db": reader.parse_noise(packet, num_tlvs),
+                                })
             except Exception as exc:
                 with self._lock:
                     self._error = f"{type(exc).__name__}: {exc}"
@@ -248,7 +266,7 @@ class RadarStream:
         frame = 0
         while not self._stop.is_set():
             frame += 1
-            sample = {
+            self._accept({
                 "port": "mock",
                 "frame": frame,
                 "count": 2,
@@ -259,25 +277,58 @@ class RadarStream:
                 "snr_db": [18.5, 14.2],
                 "dropped_packets": 0,
                 "timestamp": time.time(),
-            }
+            })
+            self._stop.wait(FRAME_PERIOD_S)
+
+    def _accept(self, sample: dict[str, Any]) -> None:
+        now = time.monotonic()
+        with self._lock:
+            self._sample = sample
+            self._sample_mono = now
+            self._recent.append((now, sample))
+            self._error = None
+
+    def motion_finished(self) -> None:
+        """Frames up to now were seen from another pose, so they are no longer merged."""
+        with self._lock:
+            self._still_since = time.monotonic() + SETTLE_S
+
+    def _still_frames(self) -> list[dict[str, Any]]:
+        """Newest frames (oldest first) since the last motion; call with the lock held."""
+        if self._sample_mono is None:
+            return []
+        oldest = max(self._still_since, self._sample_mono - 2 * self.merge_frames * FRAME_PERIOD_S)
+        return [sample for received, sample in self._recent if received >= oldest]
+
+    def wait_merged(self) -> None:
+        """After a motion, wait until enough standing frames exist; returns at once without live frames."""
+        deadline = time.monotonic() + SETTLE_S + 2 * self.merge_frames * FRAME_PERIOD_S
+        while not self._stop.is_set():
             with self._lock:
-                self._sample = sample
-                self._sample_mono = time.monotonic()
-                self._error = None
-            self._stop.wait(0.1)
+                now = time.monotonic()
+                live = self._sample_mono is not None and now - self._sample_mono < LIVE_S
+                if not live or len(self._still_frames()) >= self.merge_frames or now >= deadline:
+                    return
+            time.sleep(.01)
 
     def snapshot(self) -> dict[str, Any]:
+        """The newest frames taken while standing, merged; ``point_frames`` gives each point's source frame.
+
+        Points of ``frame`` are the current view (obstacles); the older ones add density (places)."""
         with self._lock:
-            sample = copy.deepcopy(self._sample)
+            sample = self._sample
             mono = self._sample_mono
+            frames = self._still_frames() or ([sample] if sample is not None else [])
             err = self._error
 
         if sample is None:
             return {
                 "available": False,
                 "frame": None,
+                "frames_merged": 0,
                 "count": 0,
                 "points_xyzd": [],
+                "point_frames": [],
                 "snr_db": [],
                 "timestamp": None,
                 "age_s": None,
@@ -287,9 +338,11 @@ class RadarStream:
         return {
             "available": True,
             "frame": sample["frame"],
-            "count": sample["count"],
-            "points_xyzd": sample["points_xyzd"],
-            "snr_db": sample["snr_db"],
+            "frames_merged": len(frames),
+            "count": sum(item["count"] for item in frames),
+            "points_xyzd": [list(point) for item in frames for point in item["points_xyzd"]],
+            "point_frames": [item["frame"] for item in frames for _ in item["points_xyzd"]],
+            "snr_db": [value for item in frames for value in item["snr_db"]],
             "dropped_packets": sample["dropped_packets"],
             "timestamp": sample["timestamp"],
             "age_s": round(time.monotonic() - mono, 4) if mono is not None else None,

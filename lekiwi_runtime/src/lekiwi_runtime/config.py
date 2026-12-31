@@ -22,6 +22,14 @@ def load_config(path: Path | None = None) -> dict:
     for sensor in [*config["cameras"].values(), config["radar"], config["arm"], config["imu"]]:
         if type(sensor["enabled"]) is not bool:
             raise ValueError("Sensor enabled must be true or false")
+    radar = config["radar"]
+    if type(radar["merge_frames"]) is not int or not 1 <= radar["merge_frames"] <= 20:
+        raise ValueError("radar.merge_frames must be an integer from 1 to 20")
+    if type(radar["record"]) is not bool:
+        raise ValueError("radar.record must be true or false")
+    if not isinstance(radar["record_dir"], str) or not radar["record_dir"]:
+        raise ValueError("radar.record_dir must be a folder path")
+    radar["record_dir"] = str(((path.parent if path else Path.cwd()) / Path(radar["record_dir"]).expanduser()).resolve())
     if type(config["imu"]["bus"]) is not int or config["imu"]["bus"] < 0:
         raise ValueError("imu.bus must be a nonnegative integer")
     if config["imu"]["address"] not in (0x68, 0x69) or type(config["imu"]["address"]) is not int:

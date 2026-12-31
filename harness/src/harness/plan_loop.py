@@ -42,6 +42,7 @@ from .memory import (INFRASTRUCTURE_STOPS, EmbodimentMemory, FailureLedger, Memo
                      SkillLibrary, camera_key, failure_signature)
 from .place_memory import PlaceMemory
 from .place_skills import PlaceComparison, PlaceDescription, PlaceRetrieval, PlaceSkills, TraverseCheck
+from .radar import for_prompt
 from .skills import SkillFailed, Skills
 
 SKILLS = ('locate', 'pick', 'place', 'move_to', 'home', 'gripper', 'drive', 'observe',
@@ -372,7 +373,7 @@ class PlanActRunner:
         return {'phase': phase, 'robot_id': self.runner.robot_id, 'observation_id': self._observation_id(),
                 'task': self.runner.instruction, 'arm': self._arm(), 'located_objects': self.located,
                 'camera': self._camera_info(), 'skills': self._skill_info(), 'body': self._body(),
-                'budget': self._budget(), 'observation': self.runner.packet['observation'],
+                'budget': self._budget(), 'observation': for_prompt(self.runner.packet['observation']),
                 'places': self._places_view(), **extra}
 
     def _places_view(self):
@@ -1267,6 +1268,10 @@ stopped and held at once, and the skill fails with monitor_stop (where in the mo
 was then lost around that point: find it in the current images before planning again; never assume it is held. Floor reach is roughly skills.approximate_floor_reach_m; when a located object is
 outside it or reachable=false, drive the base toward it in short steps, then home and locate again.
 Before base motion check the front view for clearance; radar and IMU do not certify clearance.
+observation.radar.returns (nearest first) merges about 0.5 s of radar taken while standing: azimuth to the right,
+height relative to the radar, hits = how many of frames_merged saw it, latest = seen in the newest frame. Treat any
+near return in the path as a possible obstacle, more so with many hits; the robot's own arm can appear too. No
+return never means free space.
 lesson: a short note only when last_result taught something notable (numbers help); "" for routine progress. On
 "done" and in VERIFY, the note becomes the strategy text of the library entry IF the episode is verified.
 ACTION skills_applied: ids of skill_library entries THIS action follows ([] if none). Entries gain or lose trust
@@ -1308,7 +1313,8 @@ hold, these skills grow it:
   arrival that is not the expected place. Check clearance in the CURRENT images before choosing a route.
 - name_place {place_id, name}: record that the operator task calls a remembered place by this name.
 SCAN_DESCRIBE: HEADING i images are the views just taken; headings[i].rel_deg are their directions and
-  headings[i].radar the radar returns (range, azimuth to the right). Describe the place so you could recognise
+  headings[i].radar the radar returns (range, azimuth to the right, height; many hits = a
+  stable surface, useful to recognise the place; few hits may be noise). Describe the place so you could recognise
   it later from any direction: description (the whole place), headings (what each view shows), features (stable,
   distinctive things that would identify this place again, described your own way, each with the heading index
   where it is visible), options (directions the robot could move in from here, heading_rel_deg in the same frame

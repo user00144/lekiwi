@@ -2,12 +2,15 @@ import json
 from pathlib import Path
 import struct
 import tempfile
+import time
 import unittest
 from unittest.mock import Mock, patch
 
 from lekiwi_runtime.config import DATA_DIR, load_config
 from lekiwi_runtime.drivers.arm import ArmController, load_calibration, raw_to_unit
 from lekiwi_runtime.drivers import radar_protocol as protocol
+from lekiwi_runtime.drivers.radar import RadarStream, decode_points
+from lekiwi_runtime.drivers.radar_log import RadarLog
 from lekiwi_runtime.orin import OrinRobot
 
 
@@ -42,6 +45,16 @@ class RadarTest(unittest.TestCase):
             self.assertEqual(decoded, list(points))
             self.assertEqual(snr, [None] * len(points))
 
+    def test_every_point_is_kept_unless_capped(self):
+        points = [(float(i), 1., 0., 0.) for i in range(600)] + [(float('nan'), 1., 0., 0.)]
+        packet = radar_packet(points)
+        _, count, tlvs = protocol.parse_header(packet)
+        kept, snr, total = decode_points(packet, count, tlvs, load_config()["radar"]["max_points"])
+        self.assertEqual((len(kept), len(snr), total), (600, 600, 600))
+        self.assertEqual(kept[-1], [599., 1., 0., 0.])
+        kept, snr, total = decode_points(packet, count, tlvs, 256)
+        self.assertEqual((len(kept), len(snr), total), (256, 256, 600))
+
     def test_corrupt_lengths_and_truncation_are_rejected(self):
         packet = radar_packet()
         for length in range(len(packet)):
@@ -50,6 +63,108 @@ class RadarTest(unittest.TestCase):
             corrupted = bytearray(packet)
             struct.pack_into("<I", corrupted, offset, value)
             self.assertFalse(protocol.packet_is_valid(corrupted))
+
+
+def frame(number, count=1):
+    return {"frame": number, "count": count, "points_xyzd": [[0., float(number), 0., 0.]] * count,
+            "snr_db": [20.] * count, "dropped_packets": 0, "timestamp": time.time()}
+
+
+class RadarMergeTest(unittest.TestCase):
+    def test_merges_the_last_ten_frames_with_their_source(self):
+        radar = RadarStream({}, mock=True)
+        for number in range(1, 13):
+            radar._accept(frame(number, count=2))
+        sample = radar.snapshot()
+        self.assertEqual((sample["frame"], sample["frames_merged"], sample["count"]), (12, 10, 20))
+        self.assertEqual(sample["point_frames"], [n for n in range(3, 13) for _ in range(2)])
+        self.assertEqual(len(sample["points_xyzd"]), len(sample["snr_db"]))
+
+    def test_frames_from_before_a_motion_are_never_merged(self):
+        radar = RadarStream({"merge_frames": 5}, mock=True)
+        for number in range(5):
+            radar._accept(frame(number))
+        with patch("lekiwi_runtime.drivers.radar.SETTLE_S", 0.):
+            radar.motion_finished()
+            time.sleep(.02)
+            self.assertEqual(radar.snapshot()["frames_merged"], 1)  # only the newest is left
+            radar._accept(frame(5))
+            radar._accept(frame(6))
+        self.assertEqual(radar.snapshot()["point_frames"], [5, 6])
+
+    def test_waits_for_standing_frames_only_while_the_stream_runs(self):
+        radar = RadarStream({}, mock=True)
+        started = time.monotonic()
+        radar.wait_merged()
+        self.assertLess(time.monotonic() - started, .1)
+        radar.start()
+        try:
+            time.sleep(.1)
+            radar.motion_finished()
+            radar.wait_merged()
+            self.assertEqual(radar.snapshot()["frames_merged"], 10)
+        finally:
+            radar.close()
+
+
+class RadarLogTest(unittest.TestCase):
+    def test_records_every_frame_and_motion_in_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = RadarLog(Path(directory) / "new", {"axes": "x"})
+            log.event("motion_start", {})
+            self.assertIsNone(log.path, "nothing is created without radar data")
+            log.frame(frame(1), {"orientation_deg": [0, 0, 1]})
+            log.event("motion_start", {"command": {"x": .1}})
+            log.frame(frame(2))
+            log.close()
+            log.frame(frame(3))
+            lines = [json.loads(line) for line in log.path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([line["type"] for line in lines], ["meta", "radar", "motion_start", "radar"])
+            self.assertEqual(lines[1]["imu"], {"orientation_deg": [0, 0, 1]})
+
+    def test_disk_problem_stops_only_the_recording(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = RadarLog(directory)
+            with patch("lekiwi_runtime.drivers.radar_log.shutil.disk_usage", return_value=Mock(free=0)):
+                log.frame(frame(1))
+            log.frame(frame(2))
+            self.assertIn("free disk", log.error)
+            log.close()
+
+    def test_live_packets_reach_the_log_uncapped_with_noise(self):
+        config = load_config()
+        for sensor in [*config["cameras"].values(), config["arm"], config["imu"]]:
+            sensor["enabled"] = False
+        packet = radar_packet([(float(i), 1., 0., 0.) for i in range(300)] + [(float("nan"), 1., 0., 0.)])
+
+        class Port:
+            sent = 0
+            in_waiting = 1
+
+            def __init__(self, *_args, **_kwargs): pass
+            def __enter__(self): return self
+            def __exit__(self, *_): pass
+
+            def read(self, _size):
+                time.sleep(.005)
+                if Port.sent >= 3:
+                    return b""
+                Port.sent += 1
+                return packet
+
+        with tempfile.TemporaryDirectory() as directory:
+            config["radar"].update(port="COM_TEST", max_points=5, record_dir=directory)
+            with patch("serial.Serial", Port), OrinRobot(config) as robot:
+                time.sleep(.2)
+                robot.execute({"action": "move", "duration_ms": 0})
+                observation = robot.observe()
+            self.assertEqual(observation["radar"]["count"], 300)
+            lines = [json.loads(line) for line in robot.radar_log.path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([line["type"] for line in lines],
+                             ["meta", "radar", "radar", "radar", "motion_start", "motion_end"])
+            self.assertIn("sensorStart", lines[0]["radar_cfg"])
+            self.assertEqual((len(lines[1]["points_xyzd"]), len(lines[1]["noise_db"])), (301, 301))
+            self.assertEqual((lines[1]["points_xyzd"][-1][0], lines[1]["noise_db"][0]), (None, 2.))
 
 
 class ConfigurationTest(unittest.TestCase):

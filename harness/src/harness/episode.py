@@ -16,6 +16,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .radar import for_prompt
 from .tools import ARM_MAX_DURATION_MS, ARM_MIN_DURATION_MS, build_command
 
 
@@ -450,7 +451,7 @@ class EpisodeRunner:
 
     def _context(self):
         return {
-            'robot_id': self.robot_id, 'task': self.instruction, 'current': self.packet,
+            'robot_id': self.robot_id, 'task': self.instruction, 'current': {**self.packet, 'observation': for_prompt(self.packet['observation'])},
             'previous_decision': self.previous_decision, 'previous_result': self.previous_result,
             'pending_motion_feedback': self.pending_feedback,
             'motion_failure_feedback': self.motion_failure_feedback,

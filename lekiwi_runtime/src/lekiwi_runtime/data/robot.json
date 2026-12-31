@@ -29,7 +29,10 @@
     "cli_baud": 115200,
     "auto_init": true,
     "cfg_path": "radar.cfg",
-    "max_points": 256
+    "max_points": null,
+    "merge_frames": 10,
+    "record": true,
+    "record_dir": "~/lekiwi_radar"
   },
   "arm": {
     "enabled": true,

@@ -14,6 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .place_memory import wrap_deg
+from .radar import radar_returns
 from .skill_session import DRIVE_CHUNK_MS, TURN_SPEED_DEG_S  # the existing drive skill's turn speed and chunk
 
 
@@ -128,14 +129,12 @@ def imu_yaw(observation):
 
 
 def radar_points(observation):
-    """Radar returns as range / azimuth (TI frame: x right, y boresight), passed to the model as evidence."""
+    """Radar returns as range / azimuth / height (TI frame: x right, y boresight), passed to the model as evidence."""
     radar = observation.get('radar') or {}
     if not radar.get('available'):
         return {'available': False, 'returns': []}
-    returns = [{'range_m': round(math.hypot(float(p[0]), float(p[1])), 2),
-                'azimuth_deg_right': round(math.degrees(math.atan2(float(p[0]), float(p[1]))), 1)}
-               for p in radar.get('points_xyzd') or []]
-    return {'available': True, 'returns': sorted(returns, key=lambda r: r['range_m'])}
+    returns, omitted = radar_returns(radar)
+    return {'available': True, 'returns': returns, **({'returns_omitted': omitted} if omitted else {})}
 
 
 class PlaceSkills:

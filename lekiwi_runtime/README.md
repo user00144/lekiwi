@@ -69,6 +69,15 @@ uv run --project lekiwi_runtime lekiwi-runtime \
 
 레이더는 프레임이 들어오지 않으면 프로필과 `sensorStart`를 전송합니다. 이미 별도로 초기화한 레이더의 설정을 유지하려면 `radar.auto_init`을 `false`로 지정합니다. 센서는 각 설정의 `enabled: false`로 끌 수 있습니다. 센서 장애는 observation의 `available`과 `error`로 전달합니다.
 
+### 레이더 관측과 원본 저장
+
+- 관측에는 정지 상태에서 받은 최근 `radar.merge_frames`개(기본 10개, 약 0.5초, 1–20) 프레임의 점을 모두 합쳐 담습니다. `points_xyzd`는 레이더 좌표계의 x 오른쪽, y 전방, z 위(m)와 doppler(m/s)입니다. `point_frames`는 각 점이 나온 프레임 번호, `frame`은 최신 프레임, `frames_merged`는 실제로 합친 개수입니다.
+- `move`(팔 포함) 이전과 직후 0.1초의 프레임은 합치지 않습니다. 그래서 동작 직후 관측은 프레임이 모일 때까지 보통 약 0.6초, 최대 약 1.1초 기다립니다. 레이더가 멈춰 있으면 기다리지 않습니다. 사람이 손으로 로봇을 옮긴 것은 감지하지 못합니다.
+- 프레임당 점 개수를 제한하려면 `radar.max_points`를 양의 정수로 지정합니다. `count`는 제한하기 전 개수입니다.
+- observe 요청과 관계없이 **모든 프레임**을 ORIN의 `radar.record_dir`(기본 `~/lekiwi_radar`)에 저장합니다. 이동 중 프레임도 포함하며, runtime을 시작할 때마다 `radar-시각-….jsonl` 파일을 하나 만듭니다. `radar.record: false`로 끌 수 있고 `--mock`에서는 저장하지 않습니다.
+- 파일의 각 줄은 `type`으로 구분합니다. `meta`(첫 줄, 축 정의와 사용한 cfg), `radar`(합치거나 제한하지 않은 `points_xyzd`·`snr_db`·`noise_db`와 그 시점의 IMU), `motion_start`(요청한 명령)·`motion_end`. 명령은 요청값이며 실제 이동량이 아닙니다. 모든 줄에 `logged_at`(벽시계)과 `logged_mono`(단조 시계)가 있습니다.
+- 오래된 파일은 자동으로 지우지 않습니다. 여유 공간이 1GiB 미만이거나 쓰기에 실패하면 stderr에 알리고 저장만 멈춥니다. 센서와 동작은 계속됩니다.
+
 ## 코드 구성
 
 | 파일 | 역할 |
@@ -78,6 +87,7 @@ uv run --project lekiwi_runtime lekiwi-runtime \
 | `config.py`, `data/` | 기본 설정과 장비별 설정 로딩 |
 | `drivers/camera.py` | 최신 프레임 캡처와 JPEG 인코딩 |
 | `drivers/radar.py` | 레이더 UART 수신과 초기화 |
+| `drivers/radar_log.py` | 레이더 원본 프레임의 로컬 JSONL 저장 |
 | `drivers/radar_protocol.py` | 포인트·SNR 패킷 파싱 |
 | `drivers/arm.py` | 팔 관측, 보정 변환, 목표 보간·피드백 검증 |
 | `drivers/servo.py` | 팔과 바퀴가 공유하는 시리얼 연결 |
